@@ -1031,6 +1031,16 @@ export default function HelpSection() {
 
           </div>
 
+          {/* Academic Reviewer Clarification Box */}
+          <div className="p-4 bg-emerald-50/90 border border-emerald-300 rounded-xl text-xs text-emerald-950 space-y-1.5">
+            <div className="font-black text-emerald-900 flex items-center gap-1.5">
+              <span>⚖️ بيان توضيحي للمحكمين واللجان الأكاديمية (وحدة المعيار بين عدّ الحروف وحساب الجُمّل):</span>
+            </div>
+            <p className="text-[11px] text-emerald-950 leading-relaxed font-semibold">
+              تعمل دالتا <strong>عدّ الحروف</strong> و<strong>حساب الجُمّل الكبير</strong> في منظومة «البنيان» على <strong>نفس مصفوفة الحروف المرسومة بالرسم العثماني الصرف</strong> مباشرةً بعد تجريد التشكيل؛ فلا يتم فك التشديد (الحرف المشدد = حرف واحد فقط)، ولا يُضاف نون التنوين، وتُعد الألف الخنجرية (ٰ) حرفاً مرسوماً بقيمة (1)، وتُحسب التاء المربوطة (ة) بقيمة التاء المعتمدة (<strong>400</strong>). وعليه فإن أي اختلاف قدره (<strong>395</strong>) عن بعض الحاسبات الأخرى ينشأ حصراً عن احتساب تلك الحاسبات للتاء المربوطة (ة) بقيمة الهاء (5) بدلاً من (400)، وليس عن أي فك تشديد أو إضافة تنوين.
+            </p>
+          </div>
+
           {/* Rule Group 3: Verified Exact Overrides */}
           <div className="p-3 bg-amber-50/80 border border-amber-300 rounded-xl text-xs text-slate-800 space-y-1.5">
             <div className="font-black text-amber-950 flex items-center justify-between">

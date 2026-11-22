@@ -2622,6 +2622,9 @@ export default function QuranOutput({
             <p className="text-[10px] text-slate-600 leading-relaxed">
               يوضح هذا الجدول البنيان الحسابي الشامل للآيات الكريمة مع تفكيك وقيم الاختزال الرقمي (1-9) للجمّل، والكلمات، والحروف، والمجموع.
             </p>
+            <div className="bg-emerald-50/80 border border-emerald-200 px-3 py-1.5 rounded-sm text-[10px] text-emerald-950 font-semibold leading-relaxed">
+              <strong className="text-emerald-900 font-black">⚖️ توضيح للمحكمين والأكاديميين:</strong> عدد الحروف وحساب الجُمّل يعتمدان <strong>نفس الحروف المرسومة بالرسم العثماني الصرف</strong> دون فك شدّة أو إضافة تنوين (الشدة = حرف واحد، الألف الخنجرية ٰ = 1، التاء المربوطة ة = 400؛ وأي فارق قدره 395 في بعض الحاسبات سببه عدّ ة = 5).
+            </div>
           </div>
 
           {/* Quick Filter Bar for Noorani 29 Surahs in Comprehensive Search */}
@@ -3045,18 +3048,18 @@ export default function QuranOutput({
                               <div className="flex items-center gap-1">
                                 <span 
                                   title="البصمة الأحادية لمسار حم"
-                                  className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black text-white shadow-xs ${
-                                    compH.isDominantNine || fpH === 9 ? 'bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 ring-1 ring-amber-300 font-black' :
-                                    compH.isDigitalMirror ? 'bg-emerald-600 ring-1 ring-emerald-300' :
-                                    compH.isVerseFingerprint ? 'bg-indigo-600 ring-1 ring-indigo-300' :
-                                    fpH === 3 ? 'bg-amber-600' :
-                                    fpH === 5 ? 'bg-purple-600' :
-                                    fpH === 1 ? 'bg-emerald-600' :
-                                    fpH === 2 ? 'bg-teal-600' :
-                                    fpH === 4 ? 'bg-sky-600' :
-                                    fpH === 6 ? 'bg-indigo-600' :
-                                    fpH === 7 ? 'bg-cyan-600' :
-                                    fpH === 8 ? 'bg-emerald-800' :
+                                  className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black shadow-xs ${
+                                    compH.isDominantNine || fpH === 9 ? 'bg-amber-400 text-black border border-amber-700 ring-1 ring-amber-300 font-black' :
+                                    compH.isDigitalMirror ? 'bg-emerald-600 text-white ring-1 ring-emerald-300' :
+                                    compH.isVerseFingerprint ? 'bg-indigo-600 text-white ring-1 ring-indigo-300' :
+                                    fpH === 3 ? 'bg-amber-600 text-white' :
+                                    fpH === 5 ? 'bg-purple-600 text-white' :
+                                    fpH === 1 ? 'bg-emerald-600 text-white' :
+                                    fpH === 2 ? 'bg-teal-600 text-white' :
+                                    fpH === 4 ? 'bg-sky-600 text-white' :
+                                    fpH === 6 ? 'bg-indigo-600 text-white' :
+                                    fpH === 7 ? 'bg-cyan-600 text-white' :
+                                    fpH === 8 ? 'bg-emerald-800 text-white' :
                                     'bg-slate-700 text-white'
                                   }`}
                                 >
@@ -3076,18 +3079,18 @@ export default function QuranOutput({
                               <div className="flex items-center gap-1">
                                 <span 
                                   title="البصمة الأحادية لمسار عسق"
-                                  className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black text-white shadow-xs ${
-                                    compA.isDominantNine || fpA === 9 ? 'bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 ring-1 ring-amber-300 font-black' :
-                                    compA.isDigitalMirror ? 'bg-emerald-600 ring-1 ring-emerald-300' :
-                                    compA.isVerseFingerprint ? 'bg-indigo-600 ring-1 ring-indigo-300' :
-                                    fpA === 5 ? 'bg-purple-600' :
-                                    fpA === 3 ? 'bg-amber-600' :
-                                    fpA === 1 ? 'bg-emerald-600' :
-                                    fpA === 2 ? 'bg-teal-600' :
-                                    fpA === 4 ? 'bg-sky-600' :
-                                    fpA === 6 ? 'bg-indigo-600' :
-                                    fpA === 7 ? 'bg-cyan-600' :
-                                    fpA === 8 ? 'bg-emerald-800' :
+                                  className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black shadow-xs ${
+                                    compA.isDominantNine || fpA === 9 ? 'bg-amber-400 text-black border border-amber-700 ring-1 ring-amber-300 font-black' :
+                                    compA.isDigitalMirror ? 'bg-emerald-600 text-white ring-1 ring-emerald-300' :
+                                    compA.isVerseFingerprint ? 'bg-indigo-600 text-white ring-1 ring-indigo-300' :
+                                    fpA === 5 ? 'bg-purple-600 text-white' :
+                                    fpA === 3 ? 'bg-amber-600 text-white' :
+                                    fpA === 1 ? 'bg-emerald-600 text-white' :
+                                    fpA === 2 ? 'bg-teal-600 text-white' :
+                                    fpA === 4 ? 'bg-sky-600 text-white' :
+                                    fpA === 6 ? 'bg-indigo-600 text-white' :
+                                    fpA === 7 ? 'bg-cyan-600 text-white' :
+                                    fpA === 8 ? 'bg-emerald-800 text-white' :
                                     'bg-slate-700 text-white'
                                   }`}
                                 >
@@ -3098,7 +3101,7 @@ export default function QuranOutput({
 
                             {/* Comparison Indicator */}
                             {isFpEqual ? (
-                              <span className="text-[8px] font-black text-amber-950 bg-gradient-to-r from-amber-200 via-yellow-200 to-amber-200 px-1.5 py-0.5 border border-amber-400 text-center block shadow-xs animate-pulse">
+                              <span className="text-[8px] font-black text-amber-950 bg-amber-200 px-1.5 py-0.5 border border-amber-500 text-center block shadow-xs">
                                 🎯 تطابق البصمة (حم = عسق = {fpH})
                               </span>
                             ) : (
@@ -3109,7 +3112,7 @@ export default function QuranOutput({
 
                             {/* Triple Match Elite Badge for Combined Mode */}
                             {isSharedEliteShura ? (
-                              <span className="px-1.5 py-0.5 bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-400 text-slate-950 text-[8px] font-black rounded-sm border border-amber-600 shadow-xs block text-center mt-0.5 animate-pulse">
+                              <span className="px-1.5 py-0.5 bg-amber-400 text-black text-[8px] font-black rounded-sm border border-amber-700 shadow-xs block text-center mt-0.5">
                                 👑 آية النخبة النورانية المشتركة (تكامل 6/6 - قسمة بلا باق ÷15 - بصمة 9)
                               </span>
                             ) : null}
@@ -3138,7 +3141,7 @@ export default function QuranOutput({
                               <span 
                                 title={`البصمة الأحادية للآية: ${comp.finalSingleDigit}`}
                                 className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-black shadow-sm transition-all duration-300 ${
-                                  comp.isDominantNine || comp.finalSingleDigit === 9 ? 'bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 ring-2 ring-amber-300 scale-105 animate-pulse font-black' :
+                                  comp.isDominantNine || comp.finalSingleDigit === 9 ? 'bg-amber-400 text-black border-2 border-amber-700 ring-2 ring-amber-300 scale-105 font-black' :
                                   comp.isDigitalMirror ? 'bg-emerald-600 text-white ring-2 ring-emerald-300 font-black' :
                                   comp.isVerseFingerprint ? 'bg-indigo-600 text-white ring-2 ring-indigo-300 font-black' :
                                   comp.finalSingleDigit === 1 ? 'bg-emerald-600 text-white ring-1 ring-emerald-300 font-black' :
@@ -3244,14 +3247,14 @@ export default function QuranOutput({
 
                             {/* Triple Match Badge */}
                             {tripleRes.isTripleMatch && (
-                              <span className="px-1.5 py-0.5 bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-400 text-slate-950 text-[8px] font-black rounded-sm border border-amber-600 shadow-xs block mt-1">
+                              <span className="px-1.5 py-0.5 bg-amber-400 text-black text-[8px] font-black rounded-sm border border-amber-700 shadow-xs block mt-1">
                                 🌟 نخبة نورانية (Triple Match)
                               </span>
                             )}
 
                             {/* Perfect Match Golden Indicator (5/6 to 6/6) */}
                             {isPerfectMatch && (
-                              <span className="px-1.5 py-0.5 bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-slate-950 font-black text-[8px] rounded-sm shadow-xs border border-amber-600 block mt-1 whitespace-nowrap">
+                              <span className="px-1.5 py-0.5 bg-amber-400 text-black font-black text-[8px] rounded-sm shadow-xs border border-amber-700 block mt-1 whitespace-nowrap">
                                 🏆 توافق تام ({comp.score}/6)
                               </span>
                             )}

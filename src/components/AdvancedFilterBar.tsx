@@ -360,7 +360,7 @@ export default function AdvancedFilterBar({
         <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-sm font-black text-slate-900 flex items-center gap-1.5">
-              <span className="w-3.5 h-3.5 rounded-full bg-gradient-to-r from-amber-500 to-yellow-400 shrink-0 shadow-xs"></span>
+              <span className="w-3.5 h-3.5 rounded-full bg-amber-400 border border-amber-700 shrink-0 shadow-xs"></span>
               <span>أزرار البصمة الأحادية للناتج (1 إلى 9) بألوانها المعتمدة:</span>
             </span>
             <div className="flex flex-wrap items-center gap-1.5">
@@ -411,8 +411,8 @@ export default function AdvancedFilterBar({
                     break;
                   case 9:
                     colorClass = isSelected
-                      ? 'bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 border-amber-600 ring-2 ring-amber-400 font-black scale-105'
-                      : 'bg-gradient-to-r from-amber-100 to-yellow-100 text-amber-950 border-amber-300 hover:from-amber-200 hover:to-yellow-200 font-black';
+                      ? 'bg-amber-400 text-black border-amber-700 ring-2 ring-amber-400 font-black scale-105'
+                      : 'bg-amber-100 text-black border-amber-400 hover:bg-amber-200 font-black';
                     break;
                   default:
                     colorClass = 'bg-slate-100 text-slate-900 border-slate-300';
@@ -546,7 +546,7 @@ export default function AdvancedFilterBar({
               onClick={() => onFilterChange({ ...filters, mizanColor: filters.mizanColor === 'golden' ? 'all' : 'golden', tripleMatchOnly: false })}
               className={`p-2.5 rounded-none border text-center transition-all cursor-pointer ${
                 filters.mizanColor === 'golden'
-                  ? 'bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 border-amber-600 font-black shadow-md ring-2 ring-amber-400 scale-[1.02]'
+                  ? 'bg-amber-400 text-black border-amber-700 font-black shadow-md ring-2 ring-amber-400 scale-[1.02]'
                   : 'bg-amber-50 text-amber-950 border-amber-300 hover:bg-amber-100 font-bold'
               }`}
               title="تحقيق 5 من 6 أو 6 من 6 في موازين التوافق أو توافق مباشر"
