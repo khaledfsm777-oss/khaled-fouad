@@ -3,10 +3,11 @@ import {
   Search, Filter, X, RotateCcw, Hash, Sparkles, SlidersHorizontal, 
   Check, Sliders, Crown, Award, BookOpen, Layers
 } from 'lucide-react';
-import { NooraniSurah } from '../utils/jummal';
+import { NooraniSurah, ArabicSearchMode } from '../utils/jummal';
 
 export interface AdvancedFilterState {
   textQuery: string;
+  textSearchMode?: ArabicSearchMode;
   verseNumber: string;
   numericalTarget: 'jummal' | 'words' | 'letters' | 'verseNumber' | 'sum';
   selectedDigitalRoot: number | null; // Single-digit fingerprint 1..9
@@ -35,6 +36,7 @@ export interface AdvancedFilterState {
 
 export const initialFilterState: AdvancedFilterState = {
   textQuery: '',
+  textSearchMode: 'smart',
   verseNumber: '',
   numericalTarget: 'jummal',
   selectedDigitalRoot: null,
@@ -244,6 +246,31 @@ export default function AdvancedFilterBar({
                   <X className="w-5 h-5" />
                 </button>
               )}
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5 pt-1 text-xs">
+              <span className="font-bold text-slate-700">نمط البحث النصي:</span>
+              {([
+                { id: 'smart', label: 'ذكي متوازن (موصى به)', title: 'دقيق للكلمات القصيرة مثل «رب»، ويشمل المشتقات للجذور مثل «ذكر» و«رحم»' },
+                { id: 'exact', label: 'كلمة دقيقة', title: 'مطابقة لفظية للفظ مع السوابق واللواحق البسيطة فقط' },
+                { id: 'contains', label: 'احتواء شامل', title: 'يعرض كل كلمة تحتوي على الحروف المكتوبة بأي موضع' },
+              ] as const).map((m) => {
+                const active = (filters.textSearchMode || 'smart') === m.id;
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    title={m.title}
+                    onClick={() => onFilterChange({ ...filters, textSearchMode: m.id })}
+                    className={`px-2.5 py-1 border font-bold transition-colors cursor-pointer ${
+                      active
+                        ? 'bg-slate-900 text-amber-400 border-slate-900'
+                        : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+                    }`}
+                  >
+                    {m.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
 

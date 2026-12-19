@@ -9,6 +9,7 @@ import {
   DUAA_KHATM_QURAN 
 } from '../utils/mushafData';
 import { quranData } from '../utils/quranData';
+import { matchArabicSearchQuery, ArabicSearchMode } from '../utils/jummal';
 import { 
   BookOpen, Search, Bookmark, ChevronRight, ChevronLeft, 
   ZoomIn, ZoomOut, RotateCcw, Copy, Check, Sparkles, 
@@ -113,6 +114,7 @@ export default function MushafReader({
 
   // Search state
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [searchMode, setSearchMode] = useState<ArabicSearchMode>('smart');
   const [surahFilterTab, setSurahFilterTab] = useState<'all' | 'makki' | 'madani' | 'noorani'>('all');
   const [surahSearchFilter, setSurahSearchFilter] = useState<string>('');
 
@@ -277,12 +279,6 @@ export default function MushafReader({
   const searchResults = useMemo(() => {
     if (!searchQuery || searchQuery.trim().length < 2) return [];
     const query = searchQuery.trim();
-    // Normalize arabic query slightly for wider matches
-    const norm = query
-      .replace(/[\u064B-\u065F\u0670]/g, '')
-      .replace(/[إأآٱء]/g, 'ا')
-      .replace(/ة/g, 'ه')
-      .replace(/ى/g, 'ي');
 
     const results: {
       surahId: number;
@@ -292,13 +288,7 @@ export default function MushafReader({
     }[] = [];
 
     for (const v of quranData) {
-      const vTextNorm = v.text
-        .replace(/[\u064B-\u065F\u0670]/g, '')
-        .replace(/[إأآٱء]/g, 'ا')
-        .replace(/ة/g, 'ه')
-        .replace(/ى/g, 'ي');
-
-      if (vTextNorm.includes(norm) || v.text.includes(query)) {
+      if (matchArabicSearchQuery(v.text, query, searchMode)) {
         results.push({
           surahId: v.surahId,
           surahName: v.surahName,
@@ -309,7 +299,7 @@ export default function MushafReader({
       }
     }
     return results;
-  }, [searchQuery]);
+  }, [searchQuery, searchMode]);
 
   // Dynamic theme CSS classes
   const themeStyles = useMemo(() => {
@@ -1119,6 +1109,27 @@ export default function MushafReader({
                   placeholder="اكتب كلمة أو عبارة للبحث (مثال: نور، الرحمن، موسى، عسق)..."
                   className="w-full pl-3 pr-9 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:border-amber-500 focus:outline-none"
                 />
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5 mt-2.5 text-[11px]">
+                <span className="font-bold text-slate-600">نمط البحث:</span>
+                {([
+                  { id: 'smart', label: 'ذكي متوازن' },
+                  { id: 'exact', label: 'كلمة دقيقة' },
+                  { id: 'contains', label: 'احتواء شامل' },
+                ] as const).map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => setSearchMode(m.id)}
+                    className={`px-2 py-0.5 rounded border font-bold transition-colors cursor-pointer ${
+                      searchMode === m.id
+                        ? 'bg-emerald-900 text-amber-300 border-emerald-900'
+                        : 'bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100'
+                    }`}
+                  >
+                    {m.label}
+                  </button>
+                ))}
               </div>
               {searchQuery && (
                 <div className="text-[11px] text-slate-500 mt-2 font-bold">

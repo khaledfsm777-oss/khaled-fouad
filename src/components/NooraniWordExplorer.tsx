@@ -34,6 +34,7 @@ import {
   checkVerseNooraniGathering,
   VerseNooraniGatheringResult,
   normalizeArabicForSearch,
+  matchArabicSearchQuery,
   JUMMAL_MAP,
   removeTashkeel,
   cleanForCalculations,
@@ -507,10 +508,15 @@ export default function NooraniWordExplorer({
 
     if (isExpandedScope && !isGatheringVersesOnly && !effectiveLetter && !activeFormula && !isWholeFormulaOnly) {
       if (deferredSearchQuery.trim()) {
-        const normQ = normalizeArabicForSearch(deferredSearchQuery.trim());
+        const qTrim = deferredSearchQuery.trim();
+        const normQ = normalizeArabicForSearch(qTrim);
+        const isSingleLetterQuery = normQ.length === 1;
         targetVerses = targetVerses.filter(v => {
           const vText = getPureVerseText(v);
-          return normalizeArabicForSearch(vText).includes(normQ) || v.surahName.includes(deferredSearchQuery.trim());
+          if (isSingleLetterQuery) {
+            return normalizeArabicForSearch(vText).includes(normQ) || v.surahName.includes(qTrim);
+          }
+          return matchArabicSearchQuery(vText, qTrim) || matchArabicSearchQuery(v.surahName || '', qTrim);
         });
       } else {
         // By default in expanded mode, focus on the gathering verses so the user gets instant, meaningful numerical results
@@ -625,25 +631,29 @@ export default function NooraniWordExplorer({
   const filteredWords = useMemo(() => {
     if (!deferredSearchQuery.trim()) return extractedWords;
     const qRaw = deferredSearchQuery.trim();
-    const qLower = qRaw.toLowerCase();
     const normQ = normalizeArabicForSearch(qRaw);
+    const isSingleLetterQuery = normQ.length === 1;
 
     return extractedWords.filter(item => {
-      // 1. Direct word or verse match
-      if (item.word.toLowerCase().includes(qLower)) return true;
-      if (item.verseText.toLowerCase().includes(qLower)) return true;
-      if (item.surahName.toLowerCase().includes(qLower)) return true;
+      // 1. Direct exact number matches (verse number or Jummal value)
       if (String(item.verseNumber) === qRaw) return true;
       if (String(item.wordJummal) === qRaw) return true;
 
       // 2. Direct letter search in matched letters
       if (item.matchedLetters.some(l => l.includes(qRaw) || normalizeArabicForSearch(l) === normQ)) return true;
 
-      // 3. Normalized search on word & verse (handles tashkeel, dagger alifs, hamzas, taa marbuta)
-      if (normQ) {
-        if (normalizeArabicForSearch(item.word).includes(normQ)) return true;
+      // 3. Single-letter search keeps letter-level substring matching
+      if (isSingleLetterQuery) {
+        if (item.word.includes(qRaw) || normalizeArabicForSearch(item.word).includes(normQ)) return true;
         if (normalizeArabicForSearch(item.verseText).includes(normQ)) return true;
+        if (item.surahName.includes(qRaw)) return true;
+        return false;
       }
+
+      // 4. Multi-letter word/phrase search uses strict Arabic word-boundary matching
+      if (matchArabicSearchQuery(item.word, qRaw)) return true;
+      if (matchArabicSearchQuery(item.verseText, qRaw)) return true;
+      if (matchArabicSearchQuery(item.surahName, qRaw)) return true;
 
       return false;
     });

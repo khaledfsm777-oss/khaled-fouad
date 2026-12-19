@@ -8,6 +8,7 @@ import {
   NooraniSurah,
   removeTashkeel,
   normalizeArabicForSearch,
+  matchArabicSearchQuery,
   getCompatibilityDetails,
   getAchievedCompatibilities,
   isTripleMatchElite,
@@ -1047,23 +1048,25 @@ export default function QuranOutput({
           if (!numMatch) return false;
 
           if (textRest) {
-            const q = normalizeArabicForSearch(textRest);
-            const normText = normalizeArabicForSearch(v.text || '');
-            const normRaw = normalizeArabicForSearch(v.rawText || '');
-            const normClean = normalizeArabicForSearch(v.cleanTextForCalculation || '');
-            const normSurah = normalizeArabicForSearch(v.surahName || '');
-            if (!normText.includes(q) && !normRaw.includes(q) && !normClean.includes(q) && !normSurah.includes(q)) {
+            const textMode = advancedFilters.textSearchMode || 'smart';
+            const matchedText =
+              matchArabicSearchQuery(v.text || '', textRest, textMode) ||
+              matchArabicSearchQuery(v.rawText || '', textRest, textMode) ||
+              matchArabicSearchQuery(v.cleanTextForCalculation || '', textRest, textMode) ||
+              matchArabicSearchQuery(v.surahName || '', textRest, textMode);
+            if (!matchedText) {
               return false;
             }
           }
         } else {
-          // Standard text search
-          const q = normalizeArabicForSearch(rawQ);
-          const normText = normalizeArabicForSearch(v.text || '');
-          const normRaw = normalizeArabicForSearch(v.rawText || '');
-          const normClean = normalizeArabicForSearch(v.cleanTextForCalculation || '');
-          const normSurah = normalizeArabicForSearch(v.surahName || '');
-          if (!normText.includes(q) && !normRaw.includes(q) && !normClean.includes(q) && !normSurah.includes(q)) {
+          // Intelligent Arabic text search (default 'smart': exact for short words like "رب", morphological for roots like "ذكر"/"رحم")
+          const textMode = advancedFilters.textSearchMode || 'smart';
+          const matchedText =
+            matchArabicSearchQuery(v.text || '', rawQ, textMode) ||
+            matchArabicSearchQuery(v.rawText || '', rawQ, textMode) ||
+            matchArabicSearchQuery(v.cleanTextForCalculation || '', rawQ, textMode) ||
+            matchArabicSearchQuery(v.surahName || '', rawQ, textMode);
+          if (!matchedText) {
             return false;
           }
         }

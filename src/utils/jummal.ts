@@ -796,6 +796,10 @@ export function normalizeArabicForSearch(text: string): string {
 
   // 2. Remove tatweel (ـ)
   normalized = normalized.replace(/\u0640/g, '');
+
+  // 2b. Preserve mid-word small Yeh (\u06E6) as standard Yeh for search only (e.g. إِبْرَٰهِۦمَ -> ابراهيم)
+  // while leaving trailing صلة (\u06E6 at end of word like رَبِّهِۦ) to be stripped cleanly
+  normalized = normalized.replace(/\u06E6(?=[\u0621-\u064A])/g, 'ي');
   
   // 3. Strip standard diacritics / Harakat and recitation marks
   normalized = normalized.replace(/[\u064B-\u065F\u0610-\u061A\u06D6-\u06ED]/g, '');
@@ -843,58 +847,179 @@ export function normalizeArabicForSearch(text: string): string {
   return normalized;
 }
 
+function escapeSearchRegex(str: string): string {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function tokenizeNormalizedForSearch(normText: string): string[] {
+  return normText
+    .replace(/[.,،؛:!?()[\]{}«»"'﴾﴿\-–—_/\\]/g, ' ')
+    .split(/\s+/)
+    .filter(Boolean);
+}
+
+export type ArabicSearchMode = 'smart' | 'exact' | 'contains';
+
 /**
- * Intelligent Arabic Quranic search matching that prevents false-positive substring collisions
- * (e.g. matching "مصر" correctly in exactly 5 verses without false matches in "مصروفا" or "مصرفا")
+ * Builds an Arabic Quranic word-level regex according to the chosen mode:
+ * - 'exact': strict word-boundary match with legitimate proclitics/enclitics only.
+ * - 'smart': strict for 1-2 letter words (so "رب" excludes "واشربي" and "وقربناه"),
+ *   and full Arabic morphological stem affixes for 3+ letter words (so "ذكر" matches
+ *   "ذكر / واذكر / يذكر / يتذكرون" and "رحم" matches "رحمت / رحمتنا / ورحمة / الرحمن / بالرحمن / للرحمن",
+ *   while still filtering unrelated words like "مصر" vs "مصروفا / مصرفا / بمصرخكم").
  */
-export function matchArabicSearchQuery(verseText: string, rawQuery: string): boolean {
+function buildArabicWordPattern(normToken: string, mode: ArabicSearchMode = 'smart'): RegExp {
+  const escaped = escapeSearchRegex(normToken);
+  const useStrict = mode === 'exact' || normToken.length <= 2;
+
+  if (useStrict) {
+    const prefixRegex = '(?:ولل|فلل|وال|فال|بال|كال|فو|او|اف|وب|فب|وك|فك|ول|فل|ال|لل|يا|و|ف|ب|ك|ل)?';
+    const suffixRegex = '(?:كما|هما|ا|ان|ين|ون|ات|ه|ها|هم|هن|كم|كن|نا|ي|ك)?';
+
+    // Definite-article words preceded by preposition لِ drop their Alif (e.g. الرحمن -> للرحمن)
+    if (normToken.startsWith('ال') && normToken.length > 3) {
+      const withoutAl = escapeSearchRegex(normToken.slice(2));
+      return new RegExp(`^(?:(?:${prefixRegex}${escaped})|(?:(?:و|ف)?لل${withoutAl}))${suffixRegex}$`);
+    }
+
+    // Attached Uthmani vocative before Alif collapses two Alifs (e.g. يَٰٓإِبْرَٰهِيمُ -> يابراهيم)
+    if (normToken.startsWith('ا') && normToken.length > 3) {
+      return new RegExp(`^(?:${prefixRegex}|ي)${escaped}${suffixRegex}$`);
+    }
+
+    return new RegExp(`^${prefixRegex}${escaped}${suffixRegex}$`);
+  }
+
+  // Smart morphological stem pattern for 3+ letter words/roots
+  const smartPrefixRegex =
+    '(?:وليت|فليت|وليس|فليس|والت|فالت|بالت|كالت|والم|فالم|بالم|كالم|وللم|فللم|' +
+    'فست|وست|فسي|وسي|فسن|وسن|ولل|فلل|وال|فال|بال|كال|ولي|فلي|ولت|فلت|ولن|فلن|' +
+    'يت|تت|نت|ات|لت|لي|لن|سي|ست|سن|الت|للت|للم|الم|فو|او|اف|وب|فب|وك|فك|' +
+    'ول|فل|وا|فا|با|كا|لا|وي|في|وت|فت|ون|فن|ال|لل|يا|وم|فم|بم|كم|لم|' +
+    'و|ف|ب|ك|ل|ي|ت|ن|ا|م)?';
+
+  const smartSuffixRegex =
+    '(?:ونها|ونهم|ونكم|ونهن|ونه|وني|ناها|ناهم|ناكم|ناهن|ناهم|تكما|تهما|تكم|تكن|تهم|تهن|تنا|تما|' +
+    'وها|وهم|وكم|وهن|ونا|وه|وا|يها|يهم|يكم|يهن|ينا|يه|انا|اني|تم|تن|تي|تك|ته|ت|' +
+    'نها|نهم|نكم|نكن|نه|ني|ان|ين|ون|ات|كما|هما|هم|هن|كم|كن|نا|ها|ه|ا|ي|ك|ن|و)?';
+
+  if (normToken.startsWith('ال') && normToken.length > 3) {
+    const withoutAl = escapeSearchRegex(normToken.slice(2));
+    return new RegExp(`^(?:(?:${smartPrefixRegex}${escaped})|(?:(?:و|ف)?لل${withoutAl}))${smartSuffixRegex}$`);
+  }
+
+  if (normToken.startsWith('ا') && normToken.length > 3) {
+    return new RegExp(`^(?:${smartPrefixRegex}|ي)${escaped}${smartSuffixRegex}$`);
+  }
+
+  return new RegExp(`^${smartPrefixRegex}${escaped}${smartSuffixRegex}$`);
+}
+
+/**
+ * Intelligent Arabic Quranic search matching supporting three modes:
+ * - 'smart' (default): accurate for short words like "رب" (19 verses in Maryam, no "واشربي"/"وقربناه")
+ *   AND full morphological matching for roots like "ذكر" (7 verses) and "رحم" (20 verses without Bismillah).
+ * - 'exact': strict word-boundary matching with proclitics/enclitics only.
+ * - 'contains': broad normalized substring containment.
+ */
+export function matchArabicSearchQuery(
+  verseText: string,
+  rawQuery: string,
+  mode: ArabicSearchMode = 'smart'
+): boolean {
   if (!verseText || !rawQuery) return false;
   const normVerse = normalizeArabicForSearch(verseText);
   const normQuery = normalizeArabicForSearch(rawQuery);
   if (!normQuery) return true;
 
-  // Multi-word phrase search: check contiguous presence
-  if (normQuery.includes(' ')) {
+  // Broad substring mode (root / partial containment)
+  if (mode === 'contains') {
     return normVerse.includes(normQuery);
   }
 
-  // Single-word search: check exact word or word with recognized Arabic proclitics/enclitics
-  const qToken = normQuery;
-  const verseWords = normVerse.split(/\s+/).filter(Boolean);
+  const qTokens = tokenizeNormalizedForSearch(normQuery);
+  if (qTokens.length === 0) return true;
 
-  const prefixRegex = '^(?:و|ف|ب|ك|ل|ال|وال|فال|بال|كال|لل|ي)?';
-  const suffixRegex = '(?:ا|ان|ين|ون|ات|ة|ه|ها|هم|هن|كم|كن|نا|ي|ك)?$';
-  const wordPattern = new RegExp(`${prefixRegex}${qToken}${suffixRegex}`);
+  const verseWords = tokenizeNormalizedForSearch(normVerse);
+  if (verseWords.length === 0) return false;
 
-  return verseWords.some(w => wordPattern.test(w) || w === qToken);
+  // Single-word search
+  if (qTokens.length === 1) {
+    const qToken = qTokens[0];
+    const wordPattern = buildArabicWordPattern(qToken, mode);
+    return verseWords.some(w => w === qToken || wordPattern.test(w));
+  }
+
+  // Multi-word phrase search: check contiguous word-sequence match with proper word boundaries
+  if (qTokens.length > verseWords.length) return false;
+  const tokenPatterns = qTokens.map(t => buildArabicWordPattern(t, mode));
+
+  for (let i = 0; i <= verseWords.length - qTokens.length; i++) {
+    let allMatch = true;
+    for (let j = 0; j < qTokens.length; j++) {
+      const w = verseWords[i + j];
+      if (w !== qTokens[j] && !tokenPatterns[j].test(w)) {
+        allMatch = false;
+        break;
+      }
+    }
+    if (allMatch) return true;
+  }
+
+  return false;
 }
 
 /**
- * Counts exact occurrences of search query in a verse
+ * Counts exact occurrences of search query in a verse according to the selected mode
  */
-export function countArabicSearchMatches(verseText: string, rawQuery: string): number {
+export function countArabicSearchMatches(
+  verseText: string,
+  rawQuery: string,
+  mode: ArabicSearchMode = 'smart'
+): number {
   if (!verseText || !rawQuery) return 0;
   const normVerse = normalizeArabicForSearch(verseText);
   const normQuery = normalizeArabicForSearch(rawQuery);
   if (!normQuery) return 0;
 
-  if (normQuery.includes(' ')) {
-    let count = 0;
-    let pos = normVerse.indexOf(normQuery);
-    while (pos !== -1) {
-      count++;
-      pos = normVerse.indexOf(normQuery, pos + normQuery.length || 1);
-    }
-    return count;
+  if (mode === 'contains') {
+    const escaped = escapeSearchRegex(normQuery);
+    const matches = normVerse.match(new RegExp(escaped, 'g'));
+    return matches ? matches.length : 0;
   }
 
-  const qToken = normQuery;
-  const verseWords = normVerse.split(/\s+/).filter(Boolean);
-  const prefixRegex = '^(?:و|ف|ب|ك|ل|ال|وال|فال|بال|كال|لل|ي)?';
-  const suffixRegex = '(?:ا|ان|ين|ون|ات|ة|ه|ها|هم|هن|كم|كن|نا|ي|ك)?$';
-  const wordPattern = new RegExp(`${prefixRegex}${qToken}${suffixRegex}`);
+  const qTokens = tokenizeNormalizedForSearch(normQuery);
+  if (qTokens.length === 0) return 0;
 
-  return verseWords.filter(w => wordPattern.test(w) || w === qToken).length;
+  const verseWords = tokenizeNormalizedForSearch(normVerse);
+  if (verseWords.length === 0) return 0;
+
+  if (qTokens.length === 1) {
+    const qToken = qTokens[0];
+    const wordPattern = buildArabicWordPattern(qToken, mode);
+    return verseWords.filter(w => w === qToken || wordPattern.test(w)).length;
+  }
+
+  if (qTokens.length > verseWords.length) return 0;
+  const tokenPatterns = qTokens.map(t => buildArabicWordPattern(t, mode));
+  let count = 0;
+
+  for (let i = 0; i <= verseWords.length - qTokens.length; i++) {
+    let allMatch = true;
+    for (let j = 0; j < qTokens.length; j++) {
+      const w = verseWords[i + j];
+      if (w !== qTokens[j] && !tokenPatterns[j].test(w)) {
+        allMatch = false;
+        break;
+      }
+    }
+    if (allMatch) {
+      count++;
+      i += qTokens.length - 1;
+    }
+  }
+
+  return count;
 }
 
 export function getNooraniRank(surahId: number): number | null {

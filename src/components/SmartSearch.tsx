@@ -7,6 +7,7 @@ import {
   normalizeArabicForSearch,
   matchArabicSearchQuery,
   countArabicSearchMatches,
+  ArabicSearchMode,
   cleanForCalculations,
   analyzeWord,
   stripBismillah,
@@ -82,6 +83,7 @@ export default function SmartSearch({ verses, activeSurah }: SmartSearchProps) {
   const { startProgress, updateProgress, finishProgress, resetProgress } = useGlobalProgress();
   const [searchScope, setSearchScope] = useState<'active_surah' | 'noorani_29' | 'quran'>(activeSurah ? 'active_surah' : 'quran');
   const [query, setQuery] = useState('');
+  const [searchMode, setSearchMode] = useState<ArabicSearchMode>('smart');
   const [selectedDigitalRoot, setSelectedDigitalRoot] = useState<number | null>(null);
   const [compactOnlyFilter, setCompactOnlyFilter] = useState<boolean>(false);
   const [searchVerseFingerprint, setSearchVerseFingerprint] = useState<boolean>(false);
@@ -396,11 +398,11 @@ export default function SmartSearch({ verses, activeSurah }: SmartSearchProps) {
         return surahMatch && verseMatch;
       }
 
-      // 1. Text Search matching with precision Arabic word and phrase matching
+      // 1. Text Search matching according to selected mode (default 'smart')
       if (normalizedQ) {
-        const hasText = matchArabicSearchQuery(v.text || '', text) || 
-                        matchArabicSearchQuery(v.rawText || '', text) || 
-                        matchArabicSearchQuery(v.cleanTextForCalculation || '', text);
+        const hasText = matchArabicSearchQuery(v.text || '', text, searchMode) || 
+                        matchArabicSearchQuery(v.rawText || '', text, searchMode) || 
+                        matchArabicSearchQuery(v.cleanTextForCalculation || '', text, searchMode);
         if (!hasText) return false;
       }
 
@@ -435,7 +437,7 @@ export default function SmartSearch({ verses, activeSurah }: SmartSearchProps) {
       if (sName) uniqueSurahSet.add(sName);
 
       if (normalizedQ) {
-        const count = countArabicSearchMatches(v.text || '', text);
+        const count = countArabicSearchMatches(v.text || '', text, searchMode);
         repetitions += count || 1;
       } else {
         repetitions += 1;
@@ -448,7 +450,7 @@ export default function SmartSearch({ verses, activeSurah }: SmartSearchProps) {
       totalVersesFound: matched.length,
       uniqueSurahsCount: uniqueSurahSet.size
     };
-  }, [verses, quranVerses, searchScope, query, selectedDigitalRoot, compactOnlyFilter, searchVerseFingerprint, searchQuranFingerprint, searchAsma99, searchAge63, searchTanzeel23, searchSurahMatch, searchNooraniRank, searchNooraniWordsOnly, hasSearched, parsedQuery, activeSurah]);
+  }, [verses, quranVerses, searchScope, query, searchMode, selectedDigitalRoot, compactOnlyFilter, searchVerseFingerprint, searchQuranFingerprint, searchAsma99, searchAge63, searchTanzeel23, searchSurahMatch, searchNooraniRank, searchNooraniWordsOnly, hasSearched, parsedQuery, activeSurah]);
 
   const { matchedVerses, totalRepetitions, totalVersesFound, uniqueSurahsCount } = searchResultsState;
 
@@ -1057,6 +1059,34 @@ export default function SmartSearch({ verses, activeSurah }: SmartSearchProps) {
               <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
                 <Search className="w-5 h-5" />
               </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5 pt-1 text-xs">
+              <span className="font-bold text-slate-700">نمط البحث النصي:</span>
+              {([
+                { id: 'smart', label: 'ذكي متوازن (موصى به)', title: 'دقيق للكلمات القصيرة مثل «رب»، ويشمل المشتقات للجذور مثل «ذكر» و«رحم»' },
+                { id: 'exact', label: 'كلمة دقيقة', title: 'مطابقة لفظية للفظ مع السوابق واللواحق البسيطة فقط' },
+                { id: 'contains', label: 'احتواء شامل', title: 'يعرض كل كلمة تحتوي على الحروف المكتوبة بأي موضع' },
+              ] as const).map((m) => {
+                const active = searchMode === m.id;
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    title={m.title}
+                    onClick={() => {
+                      setSearchMode(m.id);
+                      setHasSearched(true);
+                    }}
+                    className={`px-2.5 py-1 rounded border font-bold transition-colors cursor-pointer ${
+                      active
+                        ? 'bg-slate-900 text-amber-400 border-slate-900'
+                        : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+                    }`}
+                  >
+                    {m.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
