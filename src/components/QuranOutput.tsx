@@ -396,6 +396,7 @@ export default function QuranOutput({
       if (comp.isAge63Match) matches.push("🕊️ العمر الشريف (63)");
       if (comp.isAlphabet28Match) matches.push("🔤 حروف الهجاء (28)");
       if (comp.isTanzeel23Match) matches.push("📖 سنوات التنزيل (23)");
+      if (comp.isHijrah13Match) matches.push("🕌 الهجرة / مكة (13)");
       if (comp.isSurahIdMatch) matches.push(`رقم السورة (${comp.surahIdRaw})`);
       if (comp.isNooraniRankMatch && comp.nooraniRank) matches.push(`ترتيب نوراني (${comp.nooraniRank})`);
 
@@ -681,6 +682,7 @@ export default function QuranOutput({
     let age_63 = 0;
     let alphabet_28 = 0;
     let tanzeel_23 = 0;
+    let hijrah_13 = 0;
     let noorani_surahs_29 = 0;
     let noorani_letters_14 = 0;
     let surah_match = 0;
@@ -735,6 +737,9 @@ export default function QuranOutput({
         }
         if (compH.isTanzeel23Match || compA.isTanzeel23Match) {
           tanzeel_23++;
+        }
+        if (compH.isHijrah13Match || compA.isHijrah13Match) {
+          hijrah_13++;
         }
         if (compH.isNooraniSurahs29Match || compA.isNooraniSurahs29Match) {
           noorani_surahs_29++;
@@ -845,6 +850,9 @@ export default function QuranOutput({
         if (comp.isTanzeel23Match) {
           tanzeel_23++;
         }
+        if (comp.isHijrah13Match) {
+          hijrah_13++;
+        }
         if (comp.isNooraniSurahs29Match) {
           noorani_surahs_29++;
         }
@@ -888,6 +896,7 @@ export default function QuranOutput({
       age_63,
       alphabet_28,
       tanzeel_23,
+      hijrah_13,
       noorani_surahs_29,
       noorani_letters_14,
       surah_match,
@@ -1225,6 +1234,11 @@ export default function QuranOutput({
       // 14. Revelation Years 23 Filter (سنوات التنزيل = 23)
       if (advancedFilters.tanzeel23Only) {
         if (!comp.isTanzeel23Match) return false;
+      }
+
+      // 14a. Makkan Years & Hijrah Year 13 Filter (مكة والهجرة = 13)
+      if (advancedFilters.hijrah13Only) {
+        if (!comp.isHijrah13Match) return false;
       }
 
       // 14b. Noorani Surahs 29 Filter (السور النورانية = 29)
@@ -3233,6 +3247,11 @@ export default function QuranOutput({
                                 {comp.isTanzeel23Match && (
                                   <span className="px-1 py-0.2 bg-sky-100 text-sky-950 border border-sky-400 text-[7px] font-black rounded-sm whitespace-nowrap shadow-xs" title="تطابق الكثافة أو ناتج المعادلة أو الكلمات/الحروف مع 23 (سنوات التنزيل المباركة)">
                                     📖 سنوات التنزيل (23)
+                                  </span>
+                                )}
+                                {comp.isHijrah13Match && (
+                                  <span className="px-1 py-0.2 bg-rose-100 text-rose-950 border border-rose-400 text-[7px] font-black rounded-sm whitespace-nowrap shadow-xs" title="تطابق الكثافة أو ناتج المعادلة أو الكلمات/الحروف مع 13 (13 سنة دعوة في مكة المكرمة وعام الهجرة إلى المدينة المنورة)">
+                                    🕌 الهجرة / مكة (13)
                                   </span>
                                 )}
                                 {comp.isSurahIdMatch && (

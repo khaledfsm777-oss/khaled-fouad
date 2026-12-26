@@ -1274,6 +1274,13 @@ export function getCompatibilityDetails(v: any, s: NooraniSurah | { id: number; 
   const isTanzeel23LetterMatch = (letterCount === 23);
   const isTanzeel23Match = isTanzeel23DensityMatch || isTanzeel23EquationMatch || isTanzeel23WordMatch || isTanzeel23LetterMatch;
 
+  // E2) 13 (سنوات الدعوة في مكة المكرمة وعام الهجرة إلى المدينة المنورة)
+  const isHijrah13DensityMatch = (densityVal === 13);
+  const isHijrah13EquationMatch = (newColumnProduct === 13);
+  const isHijrah13WordMatch = (wordCount === 13);
+  const isHijrah13LetterMatch = (letterCount === 13);
+  const isHijrah13Match = isHijrah13DensityMatch || isHijrah13EquationMatch || isHijrah13WordMatch || isHijrah13LetterMatch;
+
   // F) 29 (عدد السور النورانية المباركة في القرآن الكريم)
   const isNooraniSurahs29DensityMatch = (densityVal === 29);
   const isNooraniSurahs29EquationMatch = (newColumnProduct === 29);
@@ -1534,6 +1541,11 @@ export function getCompatibilityDetails(v: any, s: NooraniSurah | { id: number; 
     isTanzeel23EquationMatch,
     isTanzeel23WordMatch,
     isTanzeel23LetterMatch,
+    isHijrah13Match,
+    isHijrah13DensityMatch,
+    isHijrah13EquationMatch,
+    isHijrah13WordMatch,
+    isHijrah13LetterMatch,
     isNooraniSurahs29Match,
     isNooraniSurahs29DensityMatch,
     isNooraniSurahs29EquationMatch,

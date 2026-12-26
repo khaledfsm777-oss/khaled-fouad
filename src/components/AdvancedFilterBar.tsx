@@ -25,6 +25,7 @@ export interface AdvancedFilterState {
   age63Only: boolean;
   alphabet28Only: boolean; // 28 - حروف الهجاء والثوابت
   tanzeel23Only: boolean;
+  hijrah13Only?: boolean; // 13 - سنوات الدعوة في مكة وعام الهجرة إلى المدينة
   nooraniSurahs29Only: boolean; // 29 - عدد السور النورانية
   nooraniLetters14Only: boolean; // 14 - عدد الحروف النورانية الفريدة
   surahMatchOnly: boolean;
@@ -54,6 +55,7 @@ export const initialFilterState: AdvancedFilterState = {
   age63Only: false,
   alphabet28Only: false,
   tanzeel23Only: false,
+  hijrah13Only: false,
   nooraniSurahs29Only: false,
   nooraniLetters14Only: false,
   surahMatchOnly: false,
@@ -78,6 +80,7 @@ export interface FilterCounts {
   age_63: number;
   alphabet_28: number;
   tanzeel_23: number;
+  hijrah_13?: number;
   noorani_surahs_29?: number;
   noorani_letters_14?: number;
   surah_match: number;
@@ -135,6 +138,7 @@ export default function AdvancedFilterBar({
     if (filters.age63Only) count++;
     if (filters.alphabet28Only) count++;
     if (filters.tanzeel23Only) count++;
+    if (filters.hijrah13Only) count++;
     if (filters.nooraniSurahs29Only) count++;
     if (filters.nooraniLetters14Only) count++;
     if (filters.surahMatchOnly) count++;
@@ -657,7 +661,7 @@ export default function AdvancedFilterBar({
           </span>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 pt-1 text-right">
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2 pt-1 text-right">
           {/* 1. Verse Fingerprint */}
           <button
             type="button"
@@ -740,6 +744,21 @@ export default function AdvancedFilterBar({
           >
             <div className="text-xs font-black flex items-center gap-1">📖 التنزيل (23)</div>
             <div className="text-[9px] opacity-80 mt-0.5">سنوات البعثة ({filterCounts?.tanzeel_23 || 0})</div>
+          </button>
+
+          {/* 6a. Hijrah / Makkan Years 13 */}
+          <button
+            type="button"
+            title="تصفية الآيات المطابقة للرقم 13 (13 سنة دعوة في مكة المكرمة وعام الهجرة النبوية إلى المدينة المنورة)"
+            onClick={() => onFilterChange({ ...filters, hijrah13Only: !filters.hijrah13Only })}
+            className={`p-2 rounded-none border text-right transition-all cursor-pointer ${
+              filters.hijrah13Only
+                ? 'bg-rose-700 text-white border-rose-900 shadow-sm font-black ring-2 ring-rose-300'
+                : 'bg-white text-rose-950 border-slate-300 hover:bg-rose-50'
+            }`}
+          >
+            <div className="text-xs font-black flex items-center gap-1">🕌 الهجرة (13)</div>
+            <div className="text-[9px] opacity-80 mt-0.5">مكة والهجرة ({filterCounts?.hijrah_13 || 0})</div>
           </button>
 
           {/* 6b. Noorani Surahs 29 */}

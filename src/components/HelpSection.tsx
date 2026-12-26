@@ -105,7 +105,7 @@ export default function HelpSection() {
                 <span className="bg-amber-500 text-slate-950 text-[10px] font-black px-2 py-0.5 rounded">ميزة متقدمة</span>
               </div>
               <p className="text-xs text-emerald-100 font-medium mt-0.5">
-                صندوق البحث الشامل، المعاملات الرياضية، الفلاتر الثابتة (114/99/63/28/23)، واختزالات الجذور 1-9
+                صندوق البحث الشامل، المعاملات الرياضية، الفلاتر الثابتة (114/99/63/28/23/13)، واختزالات الجذور 1-9
               </p>
             </div>
           </div>

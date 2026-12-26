@@ -704,7 +704,7 @@ export default function App() {
                   </div>
                   <div>
                     <h4 className="text-sm font-black text-slate-900 group-hover:text-emerald-900 transition-colors">المدخلات وتحليل السور ومخرجات الجداول والبحث</h4>
-                    <p className="text-[10px] text-slate-500 mt-1 leading-relaxed">تفكيك الآيات، الفلاتر والبحث الرياضي (114/99/63/23)، ومخرجات الجداول والتقارير في مسار واحد متكامل دون تكرار.</p>
+                    <p className="text-[10px] text-slate-500 mt-1 leading-relaxed">تفكيك الآيات، الفلاتر والبحث الرياضي (114/99/63/23/13)، ومخرجات الجداول والتقارير في مسار واحد متكامل دون تكرار.</p>
                   </div>
                 </button>
 

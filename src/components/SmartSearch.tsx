@@ -91,6 +91,7 @@ export default function SmartSearch({ verses, activeSurah }: SmartSearchProps) {
   const [searchAsma99, setSearchAsma99] = useState<boolean>(false);
   const [searchAge63, setSearchAge63] = useState<boolean>(false);
   const [searchTanzeel23, setSearchTanzeel23] = useState<boolean>(false);
+  const [searchHijrah13, setSearchHijrah13] = useState<boolean>(false);
   const [searchSurahMatch, setSearchSurahMatch] = useState<boolean>(false);
   const [searchNooraniRank, setSearchNooraniRank] = useState<boolean>(false);
   const [searchNooraniWordsOnly, setSearchNooraniWordsOnly] = useState<boolean>(false);
@@ -369,6 +370,9 @@ export default function SmartSearch({ verses, activeSurah }: SmartSearchProps) {
       // Revelation Years (23) Filter
       if (searchTanzeel23 && (!comp || !comp.isTanzeel23Match)) return false;
 
+      // Makkan Years & Hijrah Year (13) Filter
+      if (searchHijrah13 && (!comp || !comp.isHijrah13Match)) return false;
+
       // Surah Match Filter
       if (searchSurahMatch && (!comp || !comp.isSurahIdMatch)) return false;
 
@@ -450,7 +454,7 @@ export default function SmartSearch({ verses, activeSurah }: SmartSearchProps) {
       totalVersesFound: matched.length,
       uniqueSurahsCount: uniqueSurahSet.size
     };
-  }, [verses, quranVerses, searchScope, query, searchMode, selectedDigitalRoot, compactOnlyFilter, searchVerseFingerprint, searchQuranFingerprint, searchAsma99, searchAge63, searchTanzeel23, searchSurahMatch, searchNooraniRank, searchNooraniWordsOnly, hasSearched, parsedQuery, activeSurah]);
+  }, [verses, quranVerses, searchScope, query, searchMode, selectedDigitalRoot, compactOnlyFilter, searchVerseFingerprint, searchQuranFingerprint, searchAsma99, searchAge63, searchTanzeel23, searchHijrah13, searchSurahMatch, searchNooraniRank, searchNooraniWordsOnly, hasSearched, parsedQuery, activeSurah]);
 
   const { matchedVerses, totalRepetitions, totalVersesFound, uniqueSurahsCount } = searchResultsState;
 
@@ -959,6 +963,25 @@ export default function SmartSearch({ verses, activeSurah }: SmartSearchProps) {
                   <Sparkles className="w-4 h-4 text-sky-400" />
                   <span>
                     سنوات التنزيل (23) 📖 {searchTanzeel23 ? '✓' : ''}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchHijrah13(prev => !prev);
+                    setHasSearched(true);
+                  }}
+                  className={`px-3.5 py-2.5 text-sm font-black rounded-lg transition-all cursor-pointer border-2 flex items-center gap-1.5 ${
+                    searchHijrah13
+                      ? 'bg-rose-700 text-white border-rose-800 shadow-md ring-2 ring-rose-300'
+                      : 'bg-rose-50 text-rose-950 border-rose-200 hover:bg-rose-100'
+                  }`}
+                  title="تصفية الآيات حسب رقم 13 (13 سنة دعوة بمكة المكرمة وعام الهجرة إلى المدينة — كثافة أو معادلة أو كلمات أو حروف = 13)"
+                >
+                  <Sparkles className="w-4 h-4 text-rose-400" />
+                  <span>
+                    الهجرة / مكة (13) 🕌 {searchHijrah13 ? '✓' : ''}
                   </span>
                 </button>
 
