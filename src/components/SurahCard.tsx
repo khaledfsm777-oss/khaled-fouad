@@ -1,6 +1,6 @@
 import React from 'react';
 import { SurahMetadata, getSurahMetadata } from '../utils/surahMetadata';
-import { NooraniSurah, NOORANI_SURAHS, calculateNooraniHijaiStats } from '../utils/jummal';
+import { NooraniSurah, NOORANI_SURAHS, calculateNooraniHijaiStats, getSurahTotalJummalStats } from '../utils/jummal';
 import { BookOpen, Calendar, HelpCircle, Sparkles, Printer, Copy, FileText } from 'lucide-react';
 
 interface SurahCardProps {
@@ -32,6 +32,7 @@ export default function SurahCard({ activeSurah }: SurahCardProps) {
     activeSurah.letters.trim().length > 0
   );
   const hijaiStats = isNooraniSurah ? calculateNooraniHijaiStats(activeSurah.letters) : null;
+  const surahJummalStats = getSurahTotalJummalStats(activeSurah.id);
 
   // Immediate print function triggering browser print dialogue
   const handlePrint = () => {
@@ -163,6 +164,15 @@ export default function SurahCard({ activeSurah }: SurahCardProps) {
                   <span class="label">القيمة الحسابية الكلية للأصل:</span>
                   <span class="value">قيمة حساب الجمل للمفتاح: ${activeSurah.keyValue} | جذر المفتاح: ${activeSurah.digitalRoot}</span>
                 </div>
+                ${surahJummalStats ? `
+                <div class="grid-item" style="grid-column: 1 / -1; background: #fffbeb; border-color: #f59e0b;">
+                  <span class="label">مجموع حساب الجُمّل الكلي للسورة الكريمة (الرسم العثماني المعتمد):</span>
+                  <span class="value" style="font-size: 16px;">${surahJummalStats.totalJummal.toLocaleString('en-US')} | الجذر الاختزالي: ${surahJummalStats.jummalReduced}</span>
+                  <div style="font-size: 11px; color: #78350f; margin-top: 4px; font-weight: bold;">
+                    محسوب آلياً من ${surahJummalStats.totalVerses} آية • ${surahJummalStats.totalWords.toLocaleString('en-US')} كلمة • ${surahJummalStats.totalLetters.toLocaleString('en-US')} حرفاً (مع توحيد الرسم العثماني: الألف الخنجرية = 1، والتاء المربوطة = 400).
+                  </div>
+                </div>
+                ` : ''}
                 ${isNooraniSurah && hijaiStats ? `
                 <div class="grid-item" style="grid-column: 1 / -1; background: #ecfdf5; border-color: #6ee7b7;">
                   <span class="label">قيمة الحروف الافتتاحية في الترتيب الهجائي (1–28):</span>
@@ -281,6 +291,26 @@ export default function SurahCard({ activeSurah }: SurahCardProps) {
                   <td className="py-2.5 font-bold text-slate-400">عدد حروف السورة الإجمالي:</td>
                   <td className="py-2.5 font-black text-slate-900 font-mono">{meta.totalLetters} حرفاً</td>
                 </tr>
+                {surahJummalStats && (
+                  <tr className="bg-amber-50/80">
+                    <td className="py-3 pr-2 font-black text-amber-950 align-top">
+                      مجموع حساب الجُمّل للسورة:
+                    </td>
+                    <td className="py-3 pl-2 text-right">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono font-black text-base text-amber-950 bg-white px-2.5 py-0.5 border border-amber-400">
+                          {surahJummalStats.totalJummal.toLocaleString('en-US')}
+                        </span>
+                        <span className="text-[11px] font-black text-amber-900 bg-amber-100 px-2 py-0.5 border border-amber-300">
+                          الاختزال: {surahJummalStats.jummalReduced}
+                        </span>
+                      </div>
+                      <div className="text-[10px] font-bold text-amber-800/90 mt-1">
+                        محسوب آلياً من {surahJummalStats.totalVerses} آية • {surahJummalStats.totalWords.toLocaleString('en-US')} كلمة • {surahJummalStats.totalLetters.toLocaleString('en-US')} حرفاً (الرسم العثماني)
+                      </div>
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>

@@ -600,6 +600,52 @@ export function buildVersesFromReferenceList(
   return results;
 }
 
+export interface SurahTotalJummalStats {
+  surahId: number;
+  totalVerses: number;
+  totalWords: number;
+  totalLetters: number;
+  totalJummal: number;
+  jummalReduced: number;
+}
+
+const SURAH_JUMMAL_STATS_CACHE = new Map<number, SurahTotalJummalStats>();
+
+/**
+ * Calculates and caches the exact total Jummal sum (plus digital root, words, letters, and verses)
+ * for any Quranic surah (1–114) using the exact same Uthmani calculation pipeline as the main table.
+ */
+export function getSurahTotalJummalStats(surahId: number): SurahTotalJummalStats | null {
+  if (!surahId || surahId < 1 || surahId > 114) return null;
+  const cached = SURAH_JUMMAL_STATS_CACHE.get(surahId);
+  if (cached) return cached;
+
+  try {
+    const refs = (quranData as any[])
+      .filter(v => v.surahId === surahId)
+      .map(v => ({ surahId: v.surahId, verseNumber: v.verseNumber }));
+    if (refs.length === 0) return null;
+
+    const built = buildVersesFromReferenceList(refs);
+    const totalJummal = built.reduce((s, v) => s + v.jummalValue, 0);
+    const totalWords = built.reduce((s, v) => s + v.wordCount, 0);
+    const totalLetters = built.reduce((s, v) => s + v.letterCount, 0);
+
+    const stats: SurahTotalJummalStats = {
+      surahId,
+      totalVerses: built.length,
+      totalWords,
+      totalLetters,
+      totalJummal,
+      jummalReduced: reduceDigitalRoot(totalJummal),
+    };
+    SURAH_JUMMAL_STATS_CACHE.set(surahId, stats);
+    return stats;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Processes a block of text and parses it into structured Verse rows based on verse indicators like (1), (2), {1}, [1], etc.
  */
