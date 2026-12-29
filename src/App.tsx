@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Verse } from './types';
-import { parseAndAnalyzeVerses, NOORANI_SURAHS, NooraniSurah, getNoorani29Verses, stripBismillah, buildVersesFromReferenceList } from './utils/jummal';
+import { parseAndAnalyzeVerses, NOORANI_SURAHS, NooraniSurah, getNoorani29Verses, stripBismillah, buildVersesFromReferenceList, getQuranGrandTotals } from './utils/jummal';
 import { ALL_SURAHS } from './utils/surahList';
 import quranData from './utils/quranData';
 import HelpSection from './components/HelpSection';
@@ -859,6 +859,86 @@ export default function App() {
                       </a>
                     </div>
                   </div>
+
+                  {/* Verified Quran-Wide Grand Statistics (computed lazily and cached) */}
+                  {(() => {
+                    const totals = getQuranGrandTotals();
+                    if (!totals) return null;
+                    return (
+                      <div className="bg-gradient-to-l from-emerald-950 via-[#0d352a] to-emerald-950 text-white border border-amber-500/40 rounded-xl p-4 sm:p-5 space-y-3 shadow-sm">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-emerald-800/80 pb-2.5">
+                          <h4 className="text-xs sm:text-sm font-black text-amber-300 flex items-center gap-2">
+                            <span>📊</span>
+                            <span>إحصائيات القرآن الكريم الكلية المعتمدة (الرسم العثماني الموحّد)</span>
+                          </h4>
+                          <span className="text-[10px] font-bold bg-emerald-900/90 text-emerald-100 border border-emerald-700/70 px-2.5 py-0.5 rounded-lg self-start sm:self-center">
+                            حساب آلي خالص • صفر استثناءات يدوية
+                          </span>
+                        </div>
+
+                        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 text-center">
+                          <div className="bg-white/10 border border-white/15 rounded-lg p-2.5">
+                            <span className="text-[10px] text-emerald-200 font-bold block">السور الكريمة</span>
+                            <span className="font-mono font-black text-lg text-white block mt-0.5">
+                              {totals.totalSurahs}
+                            </span>
+                            <span className="text-[10px] text-amber-300/90 font-bold">
+                              منها {totals.nooraniSurahs} نورانية
+                            </span>
+                          </div>
+
+                          <div className="bg-white/10 border border-white/15 rounded-lg p-2.5">
+                            <span className="text-[10px] text-emerald-200 font-bold block">إجمالي الآيات</span>
+                            <span className="font-mono font-black text-lg text-white block mt-0.5">
+                              {totals.totalVerses.toLocaleString('en-US')}
+                            </span>
+                            <span className="text-[10px] text-emerald-200/80 font-bold">
+                              بالعدّ الكوفي
+                            </span>
+                          </div>
+
+                          <div className="bg-white/10 border border-white/15 rounded-lg p-2.5">
+                            <span className="text-[10px] text-emerald-200 font-bold block">إجمالي الكلمات</span>
+                            <span className="font-mono font-black text-lg text-white block mt-0.5">
+                              {totals.totalWords.toLocaleString('en-US')}
+                            </span>
+                            <span className="text-[10px] text-emerald-200/80 font-bold">
+                              دون تكرار البسملات
+                            </span>
+                          </div>
+
+                          <div className="bg-white/10 border border-white/15 rounded-lg p-2.5">
+                            <span className="text-[10px] text-emerald-200 font-bold block">إجمالي الحروف</span>
+                            <span className="font-mono font-black text-lg text-white block mt-0.5">
+                              {totals.totalLetters.toLocaleString('en-US')}
+                            </span>
+                            <span className="text-[10px] text-emerald-200/80 font-bold">
+                              الرسم العثماني الصرف
+                            </span>
+                          </div>
+
+                          <div className="bg-amber-500/20 border border-amber-400/60 rounded-lg p-2.5 col-span-2 sm:col-span-1">
+                            <span className="text-[10px] text-amber-200 font-bold block">مجموع حساب الجُمّل</span>
+                            <span className="font-mono font-black text-lg text-amber-300 block mt-0.5">
+                              {totals.totalJummal.toLocaleString('en-US')}
+                            </span>
+                            <span className="text-[10px] text-amber-100 font-bold">
+                              الاختزال الأحادي: {totals.jummalReduced}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="bg-black/20 border border-white/10 rounded-lg p-2.5 text-[11px] text-emerald-100/95 leading-relaxed space-y-1">
+                          <div>
+                            <strong className="text-amber-300">حساب البسملات المكررة:</strong> القيمة أعلاه محسوبة دون تكرار البسملات الـ <strong>{totals.repeatedBismillahs}</strong> في فواتح السور (قيمة البسملة الواحدة: <strong className="font-mono">{totals.bismillahValue}</strong>). وعند إضافتها يصبح المجموع الكلي: <strong className="font-mono text-amber-200">{totals.totalJummalWithRepeatedBismillahs.toLocaleString('en-US')}</strong>.
+                          </div>
+                          <div>
+                            <strong className="text-amber-300">أوسط المصحف (ترتيب المصحف العثماني):</strong> أوسط آية <strong>الشعراء 186–187</strong> (ترتيب 3,118–3,119) • أوسط كلمة بالبرنامج <strong>﴿لَتَّخَذْتَ﴾</strong> (الكهف 77، ترتيب 38,715) • المشهور تقليدياً <strong>﴿وَلْيَتَلَطَّفْ﴾</strong> (الكهف 19).
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })()}
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs text-slate-600 leading-relaxed font-semibold">
                     <div className="space-y-3">

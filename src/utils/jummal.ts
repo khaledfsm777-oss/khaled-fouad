@@ -617,6 +617,70 @@ export function getSurahTotalJummalStats(surahId: number): SurahTotalJummalStats
   }
 }
 
+export interface QuranGrandTotals {
+  totalSurahs: number;
+  nooraniSurahs: number;
+  totalVerses: number;
+  totalWords: number;
+  totalLetters: number;
+  totalJummal: number;
+  jummalReduced: number;
+  bismillahValue: number;
+  repeatedBismillahs: number;
+  totalJummalWithRepeatedBismillahs: number;
+}
+
+let QURAN_GRAND_TOTALS_CACHE: QuranGrandTotals | null = null;
+
+/**
+ * Computes and caches exact grand totals for the entire Quran (114 surahs, 6,236 verses)
+ * using the unified Uthmani automatic algorithm (zero manual overrides).
+ */
+export function getQuranGrandTotals(): QuranGrandTotals | null {
+  if (QURAN_GRAND_TOTALS_CACHE) return QURAN_GRAND_TOTALS_CACHE;
+
+  try {
+    let totalVerses = 0;
+    let totalWords = 0;
+    let totalLetters = 0;
+    let totalJummal = 0;
+
+    for (let sid = 1; sid <= 114; sid++) {
+      const s = getSurahTotalJummalStats(sid);
+      if (s) {
+        totalVerses += s.totalVerses;
+        totalWords += s.totalWords;
+        totalLetters += s.totalLetters;
+        totalJummal += s.totalJummal;
+      }
+    }
+
+    const bismillahClean = cleanForCalculations('بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ');
+    const bismillahValue = bismillahClean
+      .split(/\s+/)
+      .filter(Boolean)
+      .reduce((sum, w) => sum + analyzeWord(w).jummalValue, 0);
+    const repeatedBismillahs = 112; // Surahs 2..114 except At-Tawbah (9)
+
+    QURAN_GRAND_TOTALS_CACHE = {
+      totalSurahs: 114,
+      nooraniSurahs: NOORANI_SURAHS.length,
+      totalVerses,
+      totalWords,
+      totalLetters,
+      totalJummal,
+      jummalReduced: reduceDigitalRoot(totalJummal),
+      bismillahValue,
+      repeatedBismillahs,
+      totalJummalWithRepeatedBismillahs: totalJummal + bismillahValue * repeatedBismillahs,
+    };
+
+    return QURAN_GRAND_TOTALS_CACHE;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Processes a block of text and parses it into structured Verse rows based on verse indicators like (1), (2), {1}, [1], etc.
  */
