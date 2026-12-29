@@ -139,51 +139,22 @@ export const normalizeArabicText = cleanText;
 export const cleanForCalculations = cleanText;
 
 /**
- * Verified Jummal corrections for specific Quranic verses (correcting shaddah-doubling variations):
- * - يونس (15): الصحيح (11885) بدلاً من (12085)
- * - هود (37): الصحيح (5096) بدلاً من (5102)
- * - الكهف (110): الصحيح (4317) بدلاً من (4325)
- * - طه (114): الصحيح (3674) بدلاً من (3676)
- * - الأنبياء (45): الصحيح (3434) بدلاً من (3534)
+ * Manual verse overrides have been removed to enforce a single unified,
+ * peer-reviewable Uthmani automatic calculation across all 6,236 verses
+ * (without shaddah doubling, with dagger alif = 1, taa marbuta = 400).
+ * Grand Quran total (excluding repeated Bismillahs): 24,316,633.
  */
-export const SPECIAL_VERSE_OVERRIDES: Record<string, number> = {
-  '10:15': 11885, // يونس (15)
-  '11:37': 5096,  // هود (37)
-  '18:110': 4317, // الكهف (110)
-  '20:114': 3674, // طه (114)
-  '21:45': 3434,  // الأنبياء (45)
-};
+export const SPECIAL_VERSE_OVERRIDES: Record<string, number> = {};
 
 /**
- * Resolves special Jummal overrides by surahId:verseNum or verse text signature.
+ * Retained for API compatibility; returns null so every verse is computed
+ * strictly from its drawn Uthmani letters without manual exceptions.
  */
-export function getSpecialVerseJummal(surahId?: number | string | null, verseNum?: number | string | null, cleanTextStr?: string): number | null {
-  if (surahId !== undefined && surahId !== null && verseNum !== undefined && verseNum !== null) {
-    const key = `${surahId}:${verseNum}`;
-    if (SPECIAL_VERSE_OVERRIDES[key] !== undefined) {
-      return SPECIAL_VERSE_OVERRIDES[key];
-    }
-  }
-
-  if (cleanTextStr) {
-    const norm = cleanText(cleanTextStr);
-    if (norm.startsWith('وإذا تتلىٰ عليهم ءاياتنا بينٰت قال ٱلذين لا يرجون لقاءنا') || (norm.includes('وإذا تتلىٰ عليهم') && norm.includes('عذاب يوم عظيم'))) {
-      return 11885;
-    }
-    if (norm.startsWith('وٱصنع ٱلفلك بأعيننا') && (norm.includes('مغرقون') || norm.includes('ووحينا') || norm.includes('وحينا'))) {
-      return 5096;
-    }
-    if (norm.startsWith('قل إنما أنا بشر مثلكم يوحىٰ إلى أنما إلٰهكم إلٰه وٰحد') || (norm.startsWith('قل إنما أنا بشر') && norm.includes('بعبادة ربه أحدا'))) {
-      return 4317;
-    }
-    if (norm.startsWith('فتعٰلى ٱلله ٱلملك ٱلحق ولا تعجل بٱلقرءان') || (norm.includes('فتعٰلى ٱلله ٱلملك ٱلحق') && norm.includes('زدنى علما'))) {
-      return 3674;
-    }
-    if (norm.startsWith('قل إنما أنذركم بٱلوحى ولا يسمع ٱلصم ٱلدعاء إذا ما ينذرون') || (norm.includes('قل إنما أنذركم بٱلوحى') && norm.includes('ينذرون'))) {
-      return 3434;
-    }
-  }
-
+export function getSpecialVerseJummal(
+  _surahId?: number | string | null,
+  _verseNum?: number | string | null,
+  _cleanTextStr?: string
+): number | null {
   return null;
 }
 
