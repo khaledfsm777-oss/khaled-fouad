@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Sparkles, FileText, Loader2, BookOpen, CheckCircle2, Calculator as CalcIcon, ChevronDown, ChevronUp } from 'lucide-react';
-import { NOORANI_SURAHS, ALL_SURAHS, NooraniSurah, stripBismillah, reduceDigitalRoot, calculateNooraniHijaiStats } from '../utils/jummal';
+import { NOORANI_SURAHS, ALL_SURAHS, NooraniSurah, stripBismillah, reduceDigitalRoot, calculateNooraniHijaiStats, getSurahTotalJummalStats } from '../utils/jummal';
 import { getSurahMetadata } from '../utils/surahMetadata';
 import quranData from '../utils/quranData';
 import QuranFontSizeControl from './QuranFontSizeControl';
@@ -321,17 +321,27 @@ export default function QuranInput({ onAnalyze, onOpenSmartReport, isLoading, ac
                   فاتحة السورة: <strong className="text-amber-800 font-serif text-xs">{selectedNoorani.letters}</strong>
                 </span>
               )}
+              {selectedMeta && (() => {
+                const liveStats = getSurahTotalJummalStats(selectedMeta.id);
+                const unifiedWords = liveStats?.totalWords ?? selectedMeta.totalWords;
+                const unifiedLetters = liveStats?.totalLetters ?? selectedMeta.totalLetters;
+                const unifiedVerses = liveStats?.totalVerses ?? selectedMeta.totalVerses;
+                return (
+                <>
+                  <span className="px-2.5 py-1 bg-white border border-slate-300 text-slate-700 shadow-2xs" title="محسوب آلياً بالرسم العثماني المعتمد مطابقاً لجدول التحليل وبطاقة السورة">
+                    عدد الكلمات: <strong className="text-slate-950 font-mono">{unifiedWords.toLocaleString('en-US')}</strong>
+                  </span>
+                  <span className="px-2.5 py-1 bg-white border border-slate-300 text-slate-700 shadow-2xs" title="محسوب آلياً بالرسم العثماني المعتمد شاملاً الألف الخنجرية وألف الوصل والهمزة المفردة">
+                    عدد الحروف: <strong className="text-slate-950 font-mono">{unifiedLetters.toLocaleString('en-US')}</strong>
+                  </span>
+                  <span className="px-2.5 py-1 bg-white border border-slate-300 text-slate-700 shadow-2xs">
+                    عدد الآيات: <strong className="text-slate-950 font-mono">{unifiedVerses}</strong>
+                  </span>
+                </>
+                );
+              })()}
               {selectedMeta && (
                 <>
-                  <span className="px-2.5 py-1 bg-white border border-slate-300 text-slate-700 shadow-2xs">
-                    عدد الكلمات: <strong className="text-slate-950 font-mono">{selectedMeta.totalWords.toLocaleString('ar-EG')}</strong>
-                  </span>
-                  <span className="px-2.5 py-1 bg-white border border-slate-300 text-slate-700 shadow-2xs">
-                    عدد الحروف: <strong className="text-slate-950 font-mono">{selectedMeta.totalLetters.toLocaleString('ar-EG')}</strong>
-                  </span>
-                  <span className="px-2.5 py-1 bg-white border border-slate-300 text-slate-700 shadow-2xs">
-                    عدد الآيات: <strong className="text-slate-950 font-mono">{selectedMeta.totalVerses}</strong>
-                  </span>
                   <span className="px-2.5 py-1 bg-white border border-slate-300 text-slate-700 shadow-2xs">
                     الترتيب بالمصحف: <strong className="text-slate-950 font-mono">{selectedMeta.orderInQuran}</strong>
                   </span>

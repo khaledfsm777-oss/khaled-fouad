@@ -865,102 +865,118 @@ export default function App() {
                     const totals = getQuranGrandTotals();
                     if (!totals) return null;
                     return (
-                      <div className="bg-gradient-to-l from-emerald-950 via-[#0d352a] to-emerald-950 text-white border border-amber-500/40 rounded-xl p-4 sm:p-5 space-y-3 shadow-sm">
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-emerald-800/80 pb-2.5">
-                          <h4 className="text-xs sm:text-sm font-black text-amber-300 flex items-center gap-2">
+                      <div className="bg-white border-2 border-[#064e3b] rounded-2xl overflow-hidden shadow-md">
+                        {/* Solid dark emerald header bar (no gradient/oklab dependency) */}
+                        <div className="bg-[#064e3b] px-4 py-3 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b-2 border-[#d97706]">
+                          <h4 className="text-sm sm:text-base font-black text-white flex items-center gap-2">
                             <span>📊</span>
                             <span>إحصائيات القرآن الكريم الكلية المعتمدة (الرسم العثماني الموحّد)</span>
                           </h4>
-                          <span className="text-[10px] font-bold bg-emerald-900/90 text-emerald-100 border border-emerald-700/70 px-2.5 py-0.5 rounded-lg self-start sm:self-center">
+                          <span className="text-xs font-black bg-[#fde68a] text-[#022c22] border border-[#f59e0b] px-3 py-1 rounded-lg self-start sm:self-center whitespace-nowrap">
                             حساب آلي خالص • صفر استثناءات يدوية
                           </span>
                         </div>
 
-                        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 text-center">
-                          <div className="bg-white/10 border border-white/15 rounded-lg p-2.5">
-                            <span className="text-[10px] text-emerald-200 font-bold block">السور الكريمة</span>
-                            <span className="font-mono font-black text-lg text-white block mt-0.5">
-                              {totals.totalSurahs}
-                            </span>
-                            <span className="text-[10px] text-amber-300/90 font-bold">
-                              منها {totals.nooraniSurahs} نورانية
-                            </span>
+                        {/* High-contrast solid metric tiles */}
+                        <div className="p-4 sm:p-5 bg-[#fafaf7] space-y-4">
+                          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 text-center">
+                            <div className="bg-[#ecfdf5] border-2 border-[#6ee7b7] rounded-xl p-3 flex flex-col justify-center">
+                              <span className="text-xs font-black text-[#064e3b] block">السور الكريمة</span>
+                              <span className="font-mono font-black text-2xl text-[#022c22] tabular-nums block my-1">
+                                {totals.totalSurahs}
+                              </span>
+                              <span className="text-xs font-black text-[#92400e]">
+                                منها {totals.nooraniSurahs} نورانية
+                              </span>
+                            </div>
+
+                            <div className="bg-[#ecfdf5] border-2 border-[#6ee7b7] rounded-xl p-3 flex flex-col justify-center">
+                              <span className="text-xs font-black text-[#064e3b] block">إجمالي الآيات</span>
+                              <span className="font-mono font-black text-2xl text-[#022c22] tabular-nums block my-1 whitespace-nowrap">
+                                {totals.totalVerses.toLocaleString('en-US')}
+                              </span>
+                              <span className="text-xs font-bold text-[#334155]">
+                                بالعدّ الكوفي
+                              </span>
+                            </div>
+
+                            <div className="bg-[#ecfdf5] border-2 border-[#6ee7b7] rounded-xl p-3 flex flex-col justify-center">
+                              <span className="text-xs font-black text-[#064e3b] block">إجمالي الكلمات</span>
+                              <span className="font-mono font-black text-2xl text-[#022c22] tabular-nums block my-1 whitespace-nowrap">
+                                {totals.totalWords.toLocaleString('en-US')}
+                              </span>
+                              <span className="text-xs font-bold text-[#334155]">
+                                دون تكرار البسملات
+                              </span>
+                            </div>
+
+                            <div className="bg-[#ecfdf5] border-2 border-[#6ee7b7] rounded-xl p-3 flex flex-col justify-center">
+                              <span className="text-xs font-black text-[#064e3b] block">إجمالي الحروف</span>
+                              <span className="font-mono font-black text-2xl text-[#022c22] tabular-nums block my-1 whitespace-nowrap">
+                                {totals.totalLetters.toLocaleString('en-US')}
+                              </span>
+                              <span className="text-xs font-bold text-[#334155]">
+                                الرسم العثماني الصرف
+                              </span>
+                            </div>
+
+                            <div className="bg-[#fef3c7] border-2 border-[#d97706] rounded-xl p-3 col-span-2 sm:col-span-2 lg:col-span-1 flex flex-col justify-center shadow-xs">
+                              <span className="text-xs font-black text-[#78350f] block">مجموع حساب الجُمّل</span>
+                              <span className="font-mono font-black text-xl sm:text-2xl lg:text-xl xl:text-2xl text-[#451a03] tabular-nums block my-1 whitespace-nowrap">
+                                {totals.totalJummal.toLocaleString('en-US')}
+                              </span>
+                              <span className="text-xs font-black text-[#064e3b]">
+                                الاختزال الأحادي: {totals.jummalReduced}
+                              </span>
+                            </div>
                           </div>
 
-                          <div className="bg-white/10 border border-white/15 rounded-lg p-2.5">
-                            <span className="text-[10px] text-emerald-200 font-bold block">إجمالي الآيات</span>
-                            <span className="font-mono font-black text-lg text-white block mt-0.5">
-                              {totals.totalVerses.toLocaleString('en-US')}
-                            </span>
-                            <span className="text-[10px] text-emerald-200/80 font-bold">
-                              بالعدّ الكوفي
-                            </span>
-                          </div>
-
-                          <div className="bg-white/10 border border-white/15 rounded-lg p-2.5">
-                            <span className="text-[10px] text-emerald-200 font-bold block">إجمالي الكلمات</span>
-                            <span className="font-mono font-black text-lg text-white block mt-0.5">
-                              {totals.totalWords.toLocaleString('en-US')}
-                            </span>
-                            <span className="text-[10px] text-emerald-200/80 font-bold">
-                              دون تكرار البسملات
-                            </span>
-                          </div>
-
-                          <div className="bg-white/10 border border-white/15 rounded-lg p-2.5">
-                            <span className="text-[10px] text-emerald-200 font-bold block">إجمالي الحروف</span>
-                            <span className="font-mono font-black text-lg text-white block mt-0.5">
-                              {totals.totalLetters.toLocaleString('en-US')}
-                            </span>
-                            <span className="text-[10px] text-emerald-200/80 font-bold">
-                              الرسم العثماني الصرف
-                            </span>
-                          </div>
-
-                          <div className="bg-amber-500/20 border border-amber-400/60 rounded-lg p-2.5 col-span-2 sm:col-span-1">
-                            <span className="text-[10px] text-amber-200 font-bold block">مجموع حساب الجُمّل</span>
-                            <span className="font-mono font-black text-lg text-amber-300 block mt-0.5">
-                              {totals.totalJummal.toLocaleString('en-US')}
-                            </span>
-                            <span className="text-[10px] text-amber-100 font-bold">
-                              الاختزال الأحادي: {totals.jummalReduced}
-                            </span>
-                          </div>
-                        </div>
-
-                        <div className="bg-black/20 border border-white/10 rounded-lg p-2.5 text-[11px] text-emerald-100/95 leading-relaxed space-y-1">
-                          <div>
-                            <strong className="text-amber-300">حساب البسملات المكررة:</strong> القيمة أعلاه محسوبة دون تكرار البسملات الـ <strong>{totals.repeatedBismillahs}</strong> في فواتح السور (قيمة البسملة الواحدة: <strong className="font-mono">{totals.bismillahValue}</strong>). وعند إضافتها يصبح المجموع الكلي: <strong className="font-mono text-amber-200">{totals.totalJummalWithRepeatedBismillahs.toLocaleString('en-US')}</strong>.
-                          </div>
-                          <div>
-                            <strong className="text-amber-300">أوسط المصحف (ترتيب المصحف العثماني):</strong> أوسط آية <strong>الشعراء 186–187</strong> (ترتيب 3,118–3,119) • أوسط كلمة بالبرنامج <strong>﴿لَتَّخَذْتَ﴾</strong> (الكهف 77، ترتيب 38,715) • المشهور تقليدياً <strong>﴿وَلْيَتَلَطَّفْ﴾</strong> (الكهف 19).
+                          {/* Crisp dark-on-light explanatory notes */}
+                          <div className="bg-white border-2 border-[#cbd5e1] rounded-xl p-3.5 text-xs sm:text-[13px] text-[#0f172a] leading-relaxed font-semibold space-y-2">
+                            <div>
+                              <strong className="text-[#064e3b] font-black">حساب البسملات المكررة:</strong>{' '}
+                              القيمة أعلاه محسوبة دون تكرار البسملات الـ{' '}
+                              <strong className="font-mono font-black text-[#022c22]">{totals.repeatedBismillahs}</strong>{' '}
+                              في فواتح السور (قيمة البسملة الواحدة:{' '}
+                              <strong className="font-mono font-black text-[#064e3b] bg-[#ecfdf5] px-1.5 py-0.5 rounded border border-[#a7f3d0]">{totals.bismillahValue}</strong>
+                              ). وعند إضافتها يصبح المجموع الكلي:{' '}
+                              <strong className="font-mono font-black text-[#78350f] bg-[#fef3c7] px-2 py-0.5 rounded border border-[#f59e0b] whitespace-nowrap inline-block">
+                                {totals.totalJummalWithRepeatedBismillahs.toLocaleString('en-US')}
+                              </strong>.
+                            </div>
+                            <div className="border-t border-[#e2e8f0] pt-2">
+                              <strong className="text-[#064e3b] font-black">أوسط المصحف (ترتيب المصحف العثماني):</strong>{' '}
+                              أوسط آية <strong className="text-[#022c22] font-black">الشعراء 186–187</strong> (ترتيب <span className="font-mono font-black">3,118–3,119</span>)
+                              {' • '}أوسط كلمة بالبرنامج <strong className="text-[#022c22] font-black">﴿لَتَّخَذْتَ﴾</strong> (الكهف 77، ترتيب <span className="font-mono font-black">38,715</span>)
+                              {' • '}المشهور تقليدياً <strong className="text-[#022c22] font-black">﴿وَلْيَتَلَطَّفْ﴾</strong> (الكهف 19).
+                            </div>
                           </div>
                         </div>
                       </div>
                     );
                   })()}
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs text-slate-600 leading-relaxed font-semibold">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs sm:text-[13px] text-[#1e293b] leading-relaxed font-semibold">
                     <div className="space-y-3">
                       <p>
-                        <strong>منهجية توحيد الحروف والاستيقار:</strong> يعتمد البرنامج نموذجاً بيانياً موحداً للأبجدية العربية، مما يضمن ثبات مخرجات العمل عند إعادة الحساب بغض النظر عن تفاوتات الرسم العثماني الإلكترونية والترميزات.
+                        <strong className="text-[#022c22] font-black">منهجية توحيد الحروف والاستيقار:</strong> يعتمد البرنامج نموذجاً بيانياً موحداً للأبجدية العربية، مما يضمن ثبات مخرجات العمل عند إعادة الحساب بغض النظر عن تفاوتات الرسم العثماني الإلكترونية والترميزات.
                       </p>
                       <p>
-                        <strong>قواعد المعالجة والتوحيد الحرفي:</strong> إزالة كافة علامات التشكيل والحركات، التنوين بأنواعه، الشدّة، السكون، علامات المد، والتطويل (الكشيدة ـ)، بالإضافة إلى علامات الوقف والضبط القرآني والرموز غير الأبجدية.
+                        <strong className="text-[#022c22] font-black">قواعد المعالجة والتوحيد الحرفي:</strong> إزالة كافة علامات التشكيل والحركات، التنوين بأنواعه، الشدّة، السكون، علامات المد، والتطويل (الكشيدة ـ)، بالإضافة إلى علامات الوقف والضبط القرآني والرموز غير الأبجدية.
                       </p>
                       <p>
-                        <strong>قاعدة الرسم العثماني للحروف المكتوبة:</strong> تثبيت الألف الخنجرية (ٰ) كألف بقيمة عددية (1)، واحتساب الحرف المشدد كحرف واحد فقط دون مضاعفة، وعدم احتساب التنوين. توحيد الهمزات (أ، إ، آ، ٱ، ء) بقيمة (1)، والتاء والتاء المربوطة (ت، ة) بقيمة (400)، والهاء بقيمة (5)، والياء والألف المقصورة (ي، ى، ئ) بقيمة (10).
+                        <strong className="text-[#022c22] font-black">قاعدة الرسم العثماني للحروف المكتوبة:</strong> تثبيت الألف الخنجرية (ٰ) كألف بقيمة عددية (1)، واحتساب الحرف المشدد كحرف واحد فقط دون مضاعفة، وعدم احتساب التنوين. توحيد الهمزات (أ، إ، آ، ٱ، ء) بقيمة (1)، والتاء والتاء المربوطة (ت، ة) بقيمة (400)، والهاء بقيمة (5)، والياء والألف المقصورة (ي، ى، ئ) بقيمة (10).
                       </p>
-                      <p className="bg-emerald-50/80 border border-emerald-200 p-2.5 rounded-lg text-[11px] text-emerald-950">
-                        <strong>⚖️ تنويه للمحكمين والأكاديميين (توحيد المعيار):</strong> تعمل دالة عدّ الحروف ودالة حساب الجُمّل على <strong>نفس مصفوفة الحروف المرسومة بالرسم العثماني الصرف</strong> دون فك تشديد أو إضافة تنوين؛ وأي فارق قدره <strong>(395)</strong> مع بعض الحاسبات الأخرى سببه احتساب التاء المربوطة (ة = 400 هنا مقابل 5 في تلك الحاسبات).
+                      <p className="bg-[#ecfdf5] border-2 border-[#6ee7b7] p-3 rounded-xl text-xs text-[#022c22] leading-relaxed">
+                        <strong className="font-black">⚖️ تنويه للمحكمين والأكاديميين (توحيد المعيار):</strong> تعمل دالة عدّ الحروف ودالة حساب الجُمّل على <strong className="font-black">نفس مصفوفة الحروف المرسومة بالرسم العثماني الصرف</strong> دون فك تشديد أو إضافة تنوين؛ وأي فارق قدره <strong className="font-mono font-black text-[#78350f]">(395)</strong> مع بعض الحاسبات الأخرى سببه احتساب التاء المربوطة (ة = 400 هنا مقابل 5 في تلك الحاسبات).
                       </p>
                     </div>
                     <div className="space-y-3">
                       <p>
-                        <strong>أصل الموازنة وعمود التحقق:</strong> ينقل جدول المخرجات إحداثية الآيات مستعرضاً ناتج قسمة حساب جمل الآية الكلي على وزن "حروف الفاتح النوراني" للسورة النشطة. وفي حال كان الناتج رقماً صحيحاً تماماً دون كسور، يستقر المؤشر على الحالة كـ <span className="bg-emerald-50 text-emerald-800 font-bold px-1.5 py-0.5 rounded">متوافقة</span>.
+                        <strong className="text-[#022c22] font-black">أصل الموازنة وعمود التحقق:</strong> ينقل جدول المخرجات إحداثية الآيات مستعرضاً ناتج قسمة حساب جمل الآية الكلي على وزن "حروف الفاتح النوراني" للسورة النشطة. وفي حال كان الناتج رقماً صحيحاً تماماً دون كسور، يستقر المؤشر على الحالة كـ <span className="bg-[#d1fae5] text-[#064e3b] border border-[#34d399] font-black px-2 py-0.5 rounded">متوافقة</span>.
                       </p>
                       <p>
-                        <strong>نطاق الاستقصاء:</strong> تأسس نموذج البنيان كدراسة تخصصية تخدم أغراض التقصي العددي والاتزان الرياضي للحروف المقطعة لـ 29 سورة نورانية وتيسير حساب الجمل الكبير للألفاظ بيسر وموثوقية بالغة.
+                        <strong className="text-[#022c22] font-black">نطاق الاستقصاء:</strong> تأسس نموذج البنيان كدراسة تخصصية تخدم أغراض التقصي العددي والاتزان الرياضي للحروف المقطعة لـ 29 سورة نورانية وتيسير حساب الجمل الكبير للألفاظ بيسر وموثوقية بالغة.
                       </p>
                     </div>
                   </div>

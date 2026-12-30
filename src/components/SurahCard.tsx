@@ -157,8 +157,8 @@ export default function SurahCard({ activeSurah }: SurahCardProps) {
                   <span class="value">${meta.hizbStartEnd}</span>
                 </div>
                 <div class="grid-item">
-                  <span class="label">إجمالي الكلمات والحروف:</span>
-                  <span class="value">كلمات: ${meta.totalWords} | حروف: ${meta.totalLetters} | آيات: ${meta.totalVerses}</span>
+                  <span class="label">إجمالي الكلمات والحروف (الرسم العثماني المعتمد):</span>
+                  <span class="value">كلمات: ${(surahJummalStats?.totalWords ?? meta.totalWords).toLocaleString('en-US')} | حروف: ${(surahJummalStats?.totalLetters ?? meta.totalLetters).toLocaleString('en-US')} | آيات: ${surahJummalStats?.totalVerses ?? meta.totalVerses}</span>
                 </div>
                 <div class="grid-item">
                   <span class="label">القيمة الحسابية الكلية للأصل:</span>
@@ -281,15 +281,15 @@ export default function SurahCard({ activeSurah }: SurahCardProps) {
                 </tr>
                 <tr>
                   <td className="py-2.5 font-bold text-slate-400">عدد الآيات الكلي:</td>
-                  <td className="py-2.5 font-black text-slate-900 font-mono">{meta.totalVerses} آية</td>
+                  <td className="py-2.5 font-black text-slate-900 font-mono">{surahJummalStats?.totalVerses ?? meta.totalVerses} آية</td>
                 </tr>
                 <tr>
                   <td className="py-2.5 font-bold text-slate-400">عدد كلمات السورة الإجمالي:</td>
-                  <td className="py-2.5 font-black text-slate-900 font-mono">{meta.totalWords} كلمة</td>
+                  <td className="py-2.5 font-black text-slate-900 font-mono">{(surahJummalStats?.totalWords ?? meta.totalWords).toLocaleString('en-US')} كلمة</td>
                 </tr>
                 <tr>
                   <td className="py-2.5 font-bold text-slate-400">عدد حروف السورة الإجمالي:</td>
-                  <td className="py-2.5 font-black text-slate-900 font-mono">{meta.totalLetters} حرفاً</td>
+                  <td className="py-2.5 font-black text-slate-900 font-mono">{(surahJummalStats?.totalLetters ?? meta.totalLetters).toLocaleString('en-US')} حرفاً</td>
                 </tr>
                 {surahJummalStats && (
                   <tr className="bg-amber-50/80">

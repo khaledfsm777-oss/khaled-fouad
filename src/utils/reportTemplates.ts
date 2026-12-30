@@ -75,8 +75,8 @@ export function generateLocalAcademicAnalysis(params: {
     const orderInQuran = surahMeta?.orderInQuran || 42;
     const revelationPlace = surahMeta?.revelationPlace || 'مكية';
     const revelationOrder = surahMeta?.revelationOrder || 62;
-    const totalWordsMeta = surahMeta?.totalWords || sumWords;
-    const totalLettersMeta = surahMeta?.totalLetters || sumLetters;
+    const totalWordsMeta = sumWords || surahMeta?.totalWords || 0;
+    const totalLettersMeta = sumLetters || surahMeta?.totalLetters || 0;
     const revelationReason = surahMeta?.revelationReason || '';
     const briefTopic = surahMeta?.briefTopic || '';
 
@@ -244,8 +244,8 @@ export function generateLocalAcademicAnalysis(params: {
   const orderInQuran = surahMeta?.orderInQuran || 1;
   const revelationPlace = surahMeta?.revelationPlace || 'مكية';
   const revelationOrder = surahMeta?.revelationOrder || 1;
-  const totalWordsMeta = surahMeta?.totalWords || sumWords;
-  const totalLettersMeta = surahMeta?.totalLetters || sumLetters;
+  const totalWordsMeta = sumWords || surahMeta?.totalWords || 0;
+  const totalLettersMeta = sumLetters || surahMeta?.totalLetters || 0;
   const revelationReason = surahMeta?.revelationReason || '';
   const briefTopic = surahMeta?.briefTopic || '';
 

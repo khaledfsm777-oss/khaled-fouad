@@ -15,6 +15,7 @@ import {
   getReductionExplanation,
   getSurahCoefficient,
   getNooraniRank,
+  getSurahTotalJummalStats,
   IntegratedCompatibilityManager
 } from '../utils/jummal';
 import { 
@@ -1944,7 +1945,8 @@ export default function QuranOutput({
         textToCopy += `• ترتيب السورة في المصحف: ${surahMeta.orderInQuran}\n`;
         textToCopy += `• ترتيب النزول: ${surahMeta.revelationOrder} (${surahMeta.revelationPlace})\n`;
         textToCopy += `• نطاق الأجزاء والأحزاب: جزء ${surahMeta.juzStartEnd} | حزب ${surahMeta.hizbStartEnd}\n`;
-        textToCopy += `• إجمالي الآيات والكلمات والحروف الكلية: ${surahMeta.totalVerses} آية | ${surahMeta.totalWords} كلمة | ${surahMeta.totalLetters} حرف\n`;
+        const liveTotals = activeSurah ? getSurahTotalJummalStats(activeSurah.id) : null;
+        textToCopy += `• إجمالي الآيات والكلمات والحروف الكلية (الرسم العثماني المعتمد): ${liveTotals?.totalVerses ?? surahMeta.totalVerses} آية | ${(liveTotals?.totalWords ?? surahMeta.totalWords).toLocaleString('en-US')} كلمة | ${(liveTotals?.totalLetters ?? surahMeta.totalLetters).toLocaleString('en-US')} حرف\n`;
       }
       if (isNoorani) {
         textToCopy += `• الحروف النورانية (المفتاح): "${activeSurah.letters}" | قيمة الجمل: ${activeSurah.keyValue} | الاختزال: ${activeSurah.digitalRoot}\n`;

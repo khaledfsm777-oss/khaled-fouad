@@ -142,7 +142,7 @@ export const cleanForCalculations = cleanText;
  * Manual verse overrides have been removed to enforce a single unified,
  * peer-reviewable Uthmani automatic calculation across all 6,236 verses
  * (without shaddah doubling, with dagger alif = 1, taa marbuta = 400).
- * Grand Quran total (excluding repeated Bismillahs): 24,316,633.
+ * Grand Quran total (excluding repeated Bismillahs): 24,316,963.
  */
 export const SPECIAL_VERSE_OVERRIDES: Record<string, number> = {};
 
@@ -227,15 +227,11 @@ export function stripBismillah(text: string): string {
       }
     }
     
+    // Only strip a complete Bismillah phrase so verse words like «ٱلرَّحْمَٰنُ» (55:1)
+    // or «ٱلرَّحْمَٰنِ ٱلرَّحِيمِ» (1:3) are never erased.
     const targets = [
       { key: 'بسماللهالرحمانالرحيم', len: 20 },
-      { key: 'بسماللهالرحمنالرحيم', len: 19 },
-      { key: 'الرحمانالرحيم', len: 13 },
-      { key: 'الرحمنالرحيم', len: 12 },
-      { key: 'بسمالله', len: 7 },
-      { key: 'الرحمان', len: 7 },
-      { key: 'الرحمن', len: 6 },
-      { key: 'الرحيم', len: 6 }
+      { key: 'بسماللهالرحمنالرحيم', len: 19 }
     ];
     
     const matched = targets.find(t => normalizedStr.startsWith(t.key));

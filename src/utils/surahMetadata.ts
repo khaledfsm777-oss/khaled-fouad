@@ -35,7 +35,7 @@ export const SURAH_METADATA: Record<number, SurahMetadata> = {
     hizbStartEnd: 'الحزب 1',
     totalVerses: 7,
     totalWords: 29,
-    totalLetters: 139,
+    totalLetters: 145,
     revelationReason: 'أم الكتاب والسبع المثاني والقرآن العظيم، افتتح بها الوحي المبارك كمنهاج جامع لمقاصد التوحيد والعبادة والاستعانة والهداية.',
     briefTopic: 'التوحيد والثناء على الله، إفراد العبودية والاستعانة، وطلب الهداية إلى الصراط المستقيم والثبات عليه.'
   },
@@ -51,8 +51,8 @@ export const SURAH_METADATA: Record<number, SurahMetadata> = {
     juzStartEnd: 'الجزء 1 - 3',
     hizbStartEnd: 'الحزب 1 - 5',
     totalVerses: 286,
-    totalWords: 6144,
-    totalLetters: 25613,
+    totalWords: 6116,
+    totalLetters: 26591,
     revelationReason: 'نزلت بعد الهجرة لتأسيس أركان المجتمع المسلم في المدينة المنورة، وبيان أحكام الشريعة، والرد على شبهات أهل الكتاب والمنافقين، وتوثيق قصة استخلاف آدم وقصة بقرة بني إسرائيل.',
     briefTopic: 'إعداد الأمة المسلمة لحمل أمانة الخلافة في الأرض، وبيان التكاليف الشرعية الشاملة للعقيدة والعبادات والمعاملات والأسرة والجهاد، مع ترسيخ التوحيد والتقوى.'
   },
@@ -68,8 +68,8 @@ export const SURAH_METADATA: Record<number, SurahMetadata> = {
     juzStartEnd: 'الجزء 3 - 4',
     hizbStartEnd: 'الحزب 6 - 8',
     totalVerses: 200,
-    totalWords: 3503,
-    totalLetters: 14605,
+    totalWords: 3481,
+    totalLetters: 15165,
     revelationReason: 'نزلت في وفد نجران النصارى ومحاججتهم في شأن عيسى عليه السلام، كما نزلت في التعقيب على أحداث غزوة أحد وتثبيت قلوب المؤمنين بعد الابتلاء.',
     briefTopic: 'الثبات على العقيدة والمنهج أمام الشبهات الفكرية الخارجية (محاورة أهل الكتاب) وأمام الابتلاءات والشدائد الداخلية (أحداث غزوة أحد).'
   },
@@ -85,8 +85,8 @@ export const SURAH_METADATA: Record<number, SurahMetadata> = {
     juzStartEnd: 'الجزء 8 - 9',
     hizbStartEnd: 'الحزب 16 - 18',
     totalVerses: 206,
-    totalWords: 3344,
-    totalLetters: 14072,
+    totalWords: 3320,
+    totalLetters: 14652,
     revelationReason: 'نزلت في خضم الصراع المكّي لبيان سنن الله في الصراع بين الحق والباطل، وعاقبة المكذبين بالرسالات الإلهية، وتفصيل مواقف أصحاب الأعراف.',
     briefTopic: 'حتمية الصراع بين الحق والباطل عبر استعراض مواكب الأنبياء (نوح، هود، صالح، لوط، شعيب، موسى)، والتحذير من كيد الشيطان.'
   },
@@ -102,8 +102,8 @@ export const SURAH_METADATA: Record<number, SurahMetadata> = {
     juzStartEnd: 'الجزء 11',
     hizbStartEnd: 'الحزب 21 - 22',
     totalVerses: 109,
-    totalWords: 1841,
-    totalLetters: 7425,
+    totalWords: 1833,
+    totalLetters: 7716,
     revelationReason: 'نزلت لتسلية النبي ﷺ حين استبعد كفار قريش أن يرسل الله رسولاً من البشر، فجاءت بإثبات الوحي وقدرة الخالق في ملكوته.',
     briefTopic: 'إثبات النبوة وصدق الوحي القرآني، وإبراز قدرة الله وحكمته في تدبير الكون وسنن الهداية والضلال.'
   },
@@ -119,8 +119,8 @@ export const SURAH_METADATA: Record<number, SurahMetadata> = {
     juzStartEnd: 'الجزء 11 - 12',
     hizbStartEnd: 'الحزب 22 - 24',
     totalVerses: 123,
-    totalWords: 1948,
-    totalLetters: 7605,
+    totalWords: 1917,
+    totalLetters: 7935,
     revelationReason: 'نزلت بعد عام الحزن وتضييق المشركين، لتثبيت فؤاد النبي ﷺ وأصحابه ببيان استقامة الرسل وثباتهم في وجه الطغيان.',
     briefTopic: 'الاستقامة المطلقة على أمر الله («فَاسْتَقِمْ كَمَا أُمِرْتَ»)، وعرض مصارع الأمم الظالمة نصرةً للرسل وأتباعهم.'
   },
@@ -136,8 +136,8 @@ export const SURAH_METADATA: Record<number, SurahMetadata> = {
     juzStartEnd: 'الجزء 12 - 13',
     hizbStartEnd: 'الحزب 24 - 25',
     totalVerses: 111,
-    totalWords: 1796,
-    totalLetters: 7175,
+    totalWords: 1777,
+    totalLetters: 7404,
     revelationReason: 'سأل المشركون واليهود النبي ﷺ عن أمر يوسف وقصته وانتقال بني إسرائيل إلى مصر، فنزلت القصة متكاملة أحسن القصص لتثبيت قلبه الشريف.',
     briefTopic: 'الفرج بعد الشدة والتمكين بعد المحنة، وأن عاقبة الصبر والتقوى هي النصر والتكريم الإلهي («إِنَّهُ مَن يَتَّقِ وَيَصْبِرْ فَإِنَّ اللَّهَ لَا يُضِيعُ أَجْرَ الْمُحْسِنِينَ»).'
   },
@@ -153,8 +153,8 @@ export const SURAH_METADATA: Record<number, SurahMetadata> = {
     juzStartEnd: 'الجزء 13',
     hizbStartEnd: 'الحزب 25 - 26',
     totalVerses: 43,
-    totalWords: 854,
-    totalLetters: 3450,
+    totalWords: 853,
+    totalLetters: 3595,
     revelationReason: 'نزلت رداً على منكري البعث والرسالة والمطالبين بمعجزات حسية، مظهرةً تسببح الرعد والملائكة بحمد الله.',
     briefTopic: 'قوة الحق وثباته وضعف الباطل وتلاشيه، وآيات الله في الآفاق والأنفس، وإقرار أن القلوب إنما تطمئن بذكر الله.'
   },
@@ -170,8 +170,8 @@ export const SURAH_METADATA: Record<number, SurahMetadata> = {
     juzStartEnd: 'الجزء 13',
     hizbStartEnd: 'الحزب 26',
     totalVerses: 52,
-    totalWords: 831,
-    totalLetters: 3461,
+    totalWords: 830,
+    totalLetters: 3583,
     revelationReason: 'نزلت لإبراز وظيفة الرسالات في إخراج الناس من الظلمات إلى النور، وتخليداً لدعوات خليل الرحمن إبراهيم لبلده وذريته.',
     briefTopic: 'رسالة التوحيد ومقارنة الكلمة الطيبة بالكلمة الخبيثة، ونعم الله على العباد، واستعراض مشاهد القيامة للظالمين.'
   },
@@ -187,8 +187,8 @@ export const SURAH_METADATA: Record<number, SurahMetadata> = {
     juzStartEnd: 'الجزء 14',
     hizbStartEnd: 'الحزب 27',
     totalVerses: 99,
-    totalWords: 658,
-    totalLetters: 2797,
+    totalWords: 655,
+    totalLetters: 2911,
     revelationReason: 'نزلت حين اشتد استهزاء المشركين بالدعوة وبالقرآن الكريم، فتكفل الله بحفظ ذكره وحفظ نبيه من المستهزئين.',
     briefTopic: 'حفظ الله لكتابه الحكيم («إِنَّا نَحْنُ نَزَّلْنَا الذِّكْرَ وَإِنَّا لَهُ لَحَافِظُونَ»)، ومواساة النبي ﷺ ومصير قوم ثمود أصحاب الحجر.'
   },
@@ -204,8 +204,8 @@ export const SURAH_METADATA: Record<number, SurahMetadata> = {
     juzStartEnd: 'الجزء 16',
     hizbStartEnd: 'الحزب 31',
     totalVerses: 98,
-    totalWords: 972,
-    totalLetters: 3835,
+    totalWords: 961,
+    totalLetters: 3996,
     revelationReason: 'نزلت لتبرئة مريم عليها السلام وبيان حقيقة عيسى عليه السلام بالحق وتفنيد ادعاءات النصارى والمشركين في نسبة الولد للرحمن، وهي السورة التي قرأها جعفر بن أبي طالب عند النجاشي.',
     briefTopic: 'رحمة الله بعباده وأصفيائه (زكريا، يحيى، مريم، عيسى، إبراهيم، موسى)، وتنـزيه الرحمن عن اتخاذ الولد.'
   },
@@ -221,8 +221,8 @@ export const SURAH_METADATA: Record<number, SurahMetadata> = {
     juzStartEnd: 'الجزء 16',
     hizbStartEnd: 'الحزب 31 - 32',
     totalVerses: 135,
-    totalWords: 1354,
-    totalLetters: 5288,
+    totalWords: 1335,
+    totalLetters: 5567,
     revelationReason: 'نزلت تسلية للنبي ﷺ بعد أن أجهد نفسه في قيام الليل والتبليغ، فقال المشركون إن القرآن أنزل ليشقى، فأنزل الله: «مَا أَنزَلْنَا عَلَيْكَ الْقُرْآنَ لِتَشْقَىٰ»، وكانت سبباً في إسلام عمر بن الخطاب رضي الله عنه.',
     briefTopic: 'تيسير القرآن ورسالته، وقصة موسى عليه السلام وتفاصيل مواجهته لفرعون، وبيان عداوة إبليس لآدم.'
   },
@@ -238,8 +238,8 @@ export const SURAH_METADATA: Record<number, SurahMetadata> = {
     juzStartEnd: 'الجزء 19',
     hizbStartEnd: 'الحزب 37 - 38',
     totalVerses: 227,
-    totalWords: 1322,
-    totalLetters: 5542,
+    totalWords: 1318,
+    totalLetters: 5694,
     revelationReason: 'نزلت مواساة للنبي ﷺ إزاء تكذيب قومه وإعراضهم واتهامه بالسحر والشعر، ففرقت بين هدي النبوة وتخبط الشعراء.',
     briefTopic: 'مواقف الأنبياء مع أقوامهم وبيان خاتمة المكذبين، والرد على دعوى شاعرية القرآن وتأكيد نزوله بالروح الأمين.'
   },
@@ -255,8 +255,8 @@ export const SURAH_METADATA: Record<number, SurahMetadata> = {
     juzStartEnd: 'الجزء 19 - 20',
     hizbStartEnd: 'الحزب 38 - 39',
     totalVerses: 93,
-    totalWords: 1160,
-    totalLetters: 4677,
+    totalWords: 1151,
+    totalLetters: 4869,
     revelationReason: 'نزلت لإظهار مظاهر العلم والحكمة وتسخير الكون للمؤمنين الصالحين كداود وسليمان، واستسلام ملكة سبأ لرب العالمين.',
     briefTopic: 'العلم وشكر النعم وسخرية الملك لله، وبيان طغيان المكذبين، وآيات التوحيد في الخلق والرزق.'
   },
@@ -272,8 +272,8 @@ export const SURAH_METADATA: Record<number, SurahMetadata> = {
     juzStartEnd: 'الجزء 20',
     hizbStartEnd: 'الحزب 39 - 40',
     totalVerses: 88,
-    totalWords: 1441,
-    totalLetters: 5797,
+    totalWords: 1430,
+    totalLetters: 6043,
     revelationReason: 'نزلت والنبي ﷺ في طريق هجرته متوجهاً إلى المدينة، فبشرته السورة بالعودة والظفر: «إِنَّ الَّذِي فَرَضَ عَلَيْكَ الْقُرْآنَ لَرَادُّكَ إِلَىٰ مَعَادٍ».',
     briefTopic: 'تفصيل نشأة موسى عليه السلام ونجاته وانتصاره على فرعون، والتحذير من فتنة المال (قارون)، وحتمية نصرة المستضعفين.'
   },
@@ -289,8 +289,8 @@ export const SURAH_METADATA: Record<number, SurahMetadata> = {
     juzStartEnd: 'الجزء 20 - 21',
     hizbStartEnd: 'الحزب 40 - 41',
     totalVerses: 69,
-    totalWords: 980,
-    totalLetters: 4195,
+    totalWords: 976,
+    totalLetters: 4382,
     revelationReason: 'نزلت في المستضعفين من المسلمين بمكة الذين فُتنوا في دينهم وعُذبوا ليتركوا الإسلام، فبينت أن الابتلاء سنة ماضية لا بد منها.',
     briefTopic: 'سنة الابتلاء وتمحيص الإيمان («أَحَسِبَ النَّاسُ أَن يُتْرَكُوا أَن يَقُولُوا آمَنَّا وَهُمْ لَا يُفْتَنُونَ»)، وهوان كل معبود من دون الله كبيت العنكبوت.'
   },
@@ -306,8 +306,8 @@ export const SURAH_METADATA: Record<number, SurahMetadata> = {
     juzStartEnd: 'الجزء 21',
     hizbStartEnd: 'الحزب 41',
     totalVerses: 60,
-    totalWords: 819,
-    totalLetters: 3472,
+    totalWords: 817,
+    totalLetters: 3529,
     revelationReason: 'نزلت حين غلبت فارس الروم وفرح كفار قريش بذلك، فأنزل الله الإخبار الغيبي المعجز بانتصار الروم في بضع سنين وتزامن ذلك مع فرح المؤمنين بنصر الله في بدر.',
     briefTopic: 'الإعجاز الغيبي والسنن التاريخية والكونية، والربط بين تقلبات الدول وآيات الله المبثوثة في الآفاق.'
   },
@@ -323,8 +323,8 @@ export const SURAH_METADATA: Record<number, SurahMetadata> = {
     juzStartEnd: 'الجزء 21',
     hizbStartEnd: 'الحزب 41 - 42',
     totalVerses: 34,
-    totalWords: 550,
-    totalLetters: 2171,
+    totalWords: 546,
+    totalLetters: 2199,
     revelationReason: 'نزلت رداً على النضر بن الحارث وشراء لهو الحديث ليضل عن سبيل الله، وعرضت الحكمة التربوية والإيمانية في وصايا لقمان لابنه.',
     briefTopic: 'الحكمة، وترسيخ أركان العقيدة والأخلاق ومراقبة الله، واختصاص الله بمفاتح الغيب الخمسة.'
   },
@@ -340,8 +340,8 @@ export const SURAH_METADATA: Record<number, SurahMetadata> = {
     juzStartEnd: 'الجزء 21',
     hizbStartEnd: 'الحزب 42',
     totalVerses: 30,
-    totalWords: 374,
-    totalLetters: 1518,
+    totalWords: 372,
+    totalLetters: 1584,
     revelationReason: 'نزلت في بيان خلق الإنسان وأطواره وإثبات البعث والحساب، وكان النبي ﷺ لا ينام حتى يقرأ بها وبتبارك الملك.',
     briefTopic: 'الخضوع والسجود لعظمة الخالق، وإثبات البعث والنشأة، والمقارنة بين المؤمنين الساجدين والفاسقين.'
   },
@@ -357,8 +357,8 @@ export const SURAH_METADATA: Record<number, SurahMetadata> = {
     juzStartEnd: 'الجزء 22 - 23',
     hizbStartEnd: 'الحزب 44 - 45',
     totalVerses: 83,
-    totalWords: 733,
-    totalLetters: 3000,
+    totalWords: 725,
+    totalLetters: 3098,
     revelationReason: 'نزلت رداً على منكري الرسالة والبعث وطغيان قريش وتآمرهم على النبي ﷺ، وعرفت بـ «قلب القرآن».',
     briefTopic: 'الرسالة، التوحيد، البعث والنشور، قصة أصحاب القرية ومؤمن آل يس، وآيات القدرة في تسيير الفلك والكون.'
   },
@@ -374,8 +374,8 @@ export const SURAH_METADATA: Record<number, SurahMetadata> = {
     juzStartEnd: 'الجزء 23',
     hizbStartEnd: 'الحزب 45 - 46',
     totalVerses: 88,
-    totalWords: 735,
-    totalLetters: 3029,
+    totalWords: 733,
+    totalLetters: 3114,
     revelationReason: 'نزلت إثر اجتماع أشراف قريش عند أبي طالب يطالبونه بكف النبي ﷺ عن دعوتهم وقولهم: «أَجَعَلَ الْآلِهَةَ إِلَٰهًا وَاحِدًا ۖ إِنَّ هَٰذَا لَشَيْءٌ عُجَابٌ».',
     briefTopic: 'الخصومة والصبر في مواجهة الكبر والإنكار، واستعراض ابتلاء الرسل الكرام (داود، سليمان، أيوب) وصبرهم وإنابتهم.'
   },
@@ -391,8 +391,8 @@ export const SURAH_METADATA: Record<number, SurahMetadata> = {
     juzStartEnd: 'الجزء 24',
     hizbStartEnd: 'الحزب 47 - 48',
     totalVerses: 85,
-    totalWords: 1228,
-    totalLetters: 5109,
+    totalWords: 1219,
+    totalLetters: 5181,
     revelationReason: 'أولى سور الحواميم السبع (آل حم)، نزلت لرد الجدل العقيم والمراء في آيات الله، وعرضت حوار مؤمن آل فرعون الصادق.',
     briefTopic: 'سعة مغفرة الله وشدة عقابه، وإبطال الجدال بالباطل، ونصرة الرسل في الحياة الدنيا ويوم يقوم الأشهاد.'
   },
@@ -408,8 +408,8 @@ export const SURAH_METADATA: Record<number, SurahMetadata> = {
     juzStartEnd: 'الجزء 24 - 25',
     hizbStartEnd: 'الحزب 48 - 49',
     totalVerses: 54,
-    totalWords: 796,
-    totalLetters: 3364,
+    totalWords: 794,
+    totalLetters: 3411,
     revelationReason: 'نزلت حين جاء عتبة بن ربيعة مفاوضاً النبي ﷺ ليعطيه من المال والملك ليكف عن الدعوة، فتلا عليه النبي ﷺ أوائل فصلت حتى سجد، فعاد عتبة مبهوراً بعظمة القرآن.',
     briefTopic: 'تفصيل آيات القرآن وبيان إعجازه وعظمته، وعرض شهادة الجوارح والجلود على أصحابها يوم القيامة، ووعد ظهور آيات الله في الآفاق والأنفس.'
   },
@@ -426,7 +426,7 @@ export const SURAH_METADATA: Record<number, SurahMetadata> = {
     hizbStartEnd: 'الحزب 49',
     totalVerses: 53,
     totalWords: 860,
-    totalLetters: 3588,
+    totalLetters: 3571,
     revelationReason: 'نزلت لتأكيد وحدة الوحي لجميع الأنبياء من نوح وإبراهيم وموسى وعيسى ومحمد، وتقرير مبدأ الشورى العظيم في الأمة.',
     briefTopic: 'وحدة منبع الوحي والشرائع الإلهية، والنهي عن التفرق، وبيان صفات المؤمنين المتوكلين ومبدأ الشورى بينهم.'
   },
@@ -442,8 +442,8 @@ export const SURAH_METADATA: Record<number, SurahMetadata> = {
     juzStartEnd: 'الجزء 25',
     hizbStartEnd: 'الحزب 49 - 50',
     totalVerses: 89,
-    totalWords: 838,
-    totalLetters: 3609,
+    totalWords: 830,
+    totalLetters: 3668,
     revelationReason: 'نزلت رداً على مقاييس قريش المادية في تفضيل أصحاب الأموال والزخارف وقولهم: «لَوْلَا نُزِّلَ هَٰذَا الْقُرْآنُ عَلَىٰ رَجُلٍ مِّنَ الْقَرْيَتَيْنِ عَظِيمٍ».',
     briefTopic: 'تصحيح مقاييس القيم الإنسانية، وهوان زينة الدنيا وزخرفها الزائل أمام نعيم الآخرة الباقي، وتوحيد العبادة.'
   },
@@ -460,7 +460,7 @@ export const SURAH_METADATA: Record<number, SurahMetadata> = {
     hizbStartEnd: 'الحزب 50',
     totalVerses: 59,
     totalWords: 346,
-    totalLetters: 1475,
+    totalLetters: 1497,
     revelationReason: 'نزلت حين دعا النبي ﷺ على قريش بسنين كسني يوسف فأصابتهم مجاعة حتى رأوا مثل الدخان بين السماء والأرض من شدة الجوع.',
     briefTopic: 'نزول القرآن في ليلة مباركة حكيمة، والإنذار بالبطشة الكبرى، واستعراض مصير فرعون وجنده.'
   },
@@ -477,7 +477,7 @@ export const SURAH_METADATA: Record<number, SurahMetadata> = {
     hizbStartEnd: 'الحزب 50',
     totalVerses: 37,
     totalWords: 488,
-    totalLetters: 2085,
+    totalLetters: 2123,
     revelationReason: 'نزلت لمناقشة أصحاب الفلسفات المادية والدهرية القائلين: «مَا هِيَ إِلَّا حَيَاتُنَا الدُّنْيَا نَمُوتُ وَنَحْيَا وَمَا يُهْلِكُنَا إِلَّا الدَّهْرُ».',
     briefTopic: 'إبطال المذهب الدهري المادي، وعرض مشهد جثو الأمم خاشعة يوم الحساب أمام كتاب الأعمال المحفوظ.'
   },
@@ -493,8 +493,8 @@ export const SURAH_METADATA: Record<number, SurahMetadata> = {
     juzStartEnd: 'الجزء 26',
     hizbStartEnd: 'الحزب 51',
     totalVerses: 35,
-    totalWords: 646,
-    totalLetters: 2668,
+    totalWords: 643,
+    totalLetters: 2709,
     revelationReason: 'خاتمة سور الحواميم، نزلت بعد خروج النبي ﷺ من الطائف وإيمان نفر من الجن بالقرآن بعد سماعه، وبر الوالدين.',
     briefTopic: 'صدق الوحي، ومصير قوم عاد في الأحقاف، واستماع الجن للقرآن وانصرافهم منذرين، والحث على صبر أولي العزم من الرسل.'
   },
@@ -511,7 +511,7 @@ export const SURAH_METADATA: Record<number, SurahMetadata> = {
     hizbStartEnd: 'الحزب 51 - 52',
     totalVerses: 45,
     totalWords: 373,
-    totalLetters: 1494,
+    totalLetters: 1526,
     revelationReason: 'نزلت رداً على استغراب الكفار للبعث وتفتت العظام («أَإِذَا مِتْنَا وَكُنَّا تُرَابًا ۖ ذَٰلِكَ رَجْعٌ بَعِيدٌ»)، وكان النبي ﷺ يقرأ بها في خطب الجمعة والأعياد.',
     briefTopic: 'القرآن المجيد، إثبات البعث وإحياء الموتى كإحياء الأرض الهامدة بالماء، وإحاطة علم الله بالإنسان («وَنَعْلَمُ مَا تُوَسْوِسُ بِهِ نَفْسُهُ»).'
   },
@@ -527,8 +527,8 @@ export const SURAH_METADATA: Record<number, SurahMetadata> = {
     juzStartEnd: 'الجزء 29',
     hizbStartEnd: 'الحزب 57',
     totalVerses: 52,
-    totalWords: 301,
-    totalLetters: 1256,
+    totalWords: 300,
+    totalLetters: 1303,
     revelationReason: 'من أوائل ما نزل من الوحي بعد سورة العلق، نزلت للدفاع عن النبي ﷺ وإبطال تهمة الجنون عنه وإثبات خلقه العظيم.',
     briefTopic: 'القلم وأمانة الكتابة والعلم، وتزكية خلق النبي ﷺ («وَإِنَّكَ لَعَلَىٰ خُلُقٍ عَظِيمٍ»)، وضرب مثل أصحاب الجنة المغرورين.'
   }
@@ -539,7 +539,7 @@ function stripBismillahForMetadata(text: string): string {
   return text
     .replace(/\uFDFD/g, '')
     .replace(/^\s*[\(\{\[﴿\uFD3E][\s\u200B]*(?:بسم\s+الله\s+الرحمن\s+الرحيم|﷽)[\s\u200B]*[\)\}\]﴾\uFD3F]\s*/, '')
-    .replace(/^(?:بِسۡمِ|بِسْمِ|بِسمِ|بسم)\s+(?:ٱللَّهِ|اللَّهِ|اللهِ|الله)\s+(?:ٱلرَّحۡمَٰنِ|ٱلرَّحْمَٰنِ|الرَّحْمَنِ|الرحمن)\s+(?:ٱلرَّحِيمِ|الرَّحِيمِ|الرحيم)\s*/, '')
+    .replace(/^\s*ب[\u064B-\u065F\u0670\u06D6-\u06ED]*س[\u064B-\u065F\u0670\u06D6-\u06ED]*م[\u064B-\u065F\u0670\u06D6-\u06ED]*\s+[اٱأإ][\u064B-\u065F\u0670\u06D6-\u06ED]*ل[\u064B-\u065F\u0670\u06D6-\u06ED]*ل[\u064B-\u065F\u0670\u06D6-\u06ED]*ه[\u064B-\u065F\u0670\u06D6-\u06ED]*\s+[اٱأإ][\u064B-\u065F\u0670\u06D6-\u06ED]*ل[\u064B-\u065F\u0670\u06D6-\u06ED]*ر[\u064B-\u065F\u0670\u06D6-\u06ED]*ح[\u064B-\u065F\u0670\u06D6-\u06ED]*م[\u064B-\u065F\u0670\u06D6-\u06ED]*ن[\u064B-\u065F\u0670\u06D6-\u06ED]*\s+[اٱأإ][\u064B-\u065F\u0670\u06D6-\u06ED]*ل[\u064B-\u065F\u0670\u06D6-\u06ED]*ر[\u064B-\u065F\u0670\u06D6-\u06ED]*ح[\u064B-\u065F\u0670\u06D6-\u06ED]*ي[\u064B-\u065F\u0670\u06D6-\u06ED]*م[\u064B-\u065F\u0670\u06D6-\u06ED]*\s*/, '')
     .trim();
 }
 
@@ -643,7 +643,7 @@ export function getSurahMetadata(surahId: number): SurahMetadata {
     if (idx === 0 && surahId !== 1 && surahId !== 9) {
       t = stripBismillahForMetadata(t);
     }
-    const words = t.split(/\s+/).filter(Boolean);
+    const words = t.split(/\s+/).filter(w => /[\u0621-\u063A\u0641-\u064A\u0670\u0671]/.test(w));
     totalWords += words.length;
 
     const matchedLetters = t.match(/[\u0621-\u063A\u0641-\u064A\u0670\u0671]/g);
