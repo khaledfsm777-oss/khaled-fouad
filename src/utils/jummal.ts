@@ -20,7 +20,7 @@ export function formatSurahNameClean(rawName: string): string {
 
 // Al-Bunyan Abjad / Jummal Numerical Values for Arabic Characters
 export const JUMMAL_MAP: Record<string, number> = {
-  'ا': 1, 'أ': 1, 'إ': 1, 'آ': 1, 'ٱ': 1, '\u0670': 1, 'ء': 1,
+  'ا': 1, 'أ': 1, 'إ': 1, 'آ': 1, 'ٱ': 1, '\u0670': 1, 'ء': 1, '\u0654': 1,
   'ب': 2,
   'ج': 3,
   'د': 4,
@@ -52,7 +52,7 @@ export const JUMMAL_MAP: Record<string, number> = {
 
 // Help descriptions for each character and its numerical Jummal value
 export const ARABIC_LETTERS_METADATA: ArabicLetterMetadata[] = [
-  { char: 'أ', name: 'ألف / همزة (أ، إ، آ، ٱ، ء، ٰ)', value: 1 },
+  { char: 'أ', name: 'ألف / همزة (أ، إ، آ، ٱ، ء، ٰ، ـٔ)', value: 1 },
   { char: 'ب', name: 'باء', value: 2 },
   { char: 'ج', name: 'جيم', value: 3 },
   { char: 'د', name: 'دال', value: 4 },
@@ -94,10 +94,10 @@ export function removeTashkeel(text: string): string {
   // 1. Strip Tatweel / Kashida (\u0640)
   let clean = text.replace(/[\u0640\u06E4]/g, '');
   
-  // 2. Strip Tashkeel (harakat: fatha, damma, kasra, sukun, shaddah \u0651, maddah above \u0653, hamza above/below \u0654-\u0655, etc.)
-  // Range \u064B-\u065F (includes Tanween \u064B, \u064C, \u064D, Harakat \u064E, \u064F, \u0650, \u0652, Shaddah \u0651, etc.)
-  // Note: \u0670 (Dagger Alif / ألف خنجرية) is deliberately preserved
-  clean = clean.replace(/[\u064B-\u065F]/g, '');
+  // 2. Strip Tashkeel (harakat: fatha, damma, kasra, sukun, shaddah \u0651, maddah above \u0653, hamza below \u0655, etc.)
+  // Range \u064B-\u0653 and \u0655-\u065F (includes Tanween, Harakat, Sukun, Shaddah)
+  // Note: \u0670 (Dagger Alif / ألف خنجرية) and \u0654 (Uthmani Hamza above / همزة فوق التطويل ـٔ) are deliberately preserved as value 1
+  clean = clean.replace(/[\u064B-\u0653\u0655-\u065F]/g, '');
   
   // 3. Strip Quranic recitation, stop/pause marks, small high/low letters (\u06D6-\u06ED)
   clean = clean.replace(/[\u06D6-\u06ED]/g, '');
@@ -141,8 +141,8 @@ export const cleanForCalculations = cleanText;
 /**
  * Manual verse overrides have been removed to enforce a single unified,
  * peer-reviewable Uthmani automatic calculation across all 6,236 verses
- * (without shaddah doubling, with dagger alif = 1, taa marbuta = 400).
- * Grand Quran total (excluding repeated Bismillahs): 24,316,963.
+ * (without shaddah doubling, with dagger alif = 1, Uthmani hamza above \u0654 = 1, taa marbuta = 400).
+ * Grand Quran total (excluding repeated Bismillahs): 24,317,459.
  */
 export const SPECIAL_VERSE_OVERRIDES: Record<string, number> = {};
 
@@ -304,7 +304,7 @@ export const ALL_29_NOORANI_SURAH: NooraniSurah = {
  * Standard 28-letter Arabic Hijai (Alphabetical / الألفبائي) order values from 1 (ا) to 28 (ي)
  */
 export const HIJAI_ORDER_MAP: Record<string, number> = {
-  'ا': 1, 'أ': 1, 'إ': 1, 'آ': 1, 'ٱ': 1, '\u0670': 1, 'ء': 1,
+  'ا': 1, 'أ': 1, 'إ': 1, 'آ': 1, 'ٱ': 1, '\u0670': 1, 'ء': 1, '\u0654': 1,
   'ب': 2,
   'ت': 3, 'ة': 3,
   'ث': 4,
@@ -380,7 +380,7 @@ export function calculateNooraniHijaiStats(letters: string): NooraniHijaiStats {
     }
 
     const computeSegment = (segment: string): NooraniHijaiTrack => {
-      const cleaned = segment.replace(/[\u0640\s\u064B-\u065F]/g, '');
+      const cleaned = segment.replace(/[\u0640\s\u064B-\u0653\u0655-\u065F]/g, '');
       const parts: string[] = [];
       let sum = 0;
 
@@ -1837,7 +1837,7 @@ export function checkVerseNooraniGathering(
   }
 
   const normalizeChar = (char: string): string => {
-    if (['ا', 'أ', 'إ', 'آ', 'ٱ', 'ء', '\u0670'].includes(char)) return 'ا';
+    if (['ا', 'أ', 'إ', 'آ', 'ٱ', 'ء', '\u0670', '\u0654'].includes(char)) return 'ا';
     if (['ي', 'ى', 'ئ', '\u06CC'].includes(char)) return 'ي';
     if (['و', 'ؤ'].includes(char)) return 'و';
     if (['ه', 'ة', 'هـ'].includes(char)) return 'ه';
@@ -1892,7 +1892,7 @@ export function getNooraniWordMatches(
   if (!letters || !verseText) return [];
 
   const normalizeChar = (char: string): string => {
-    if (['ا', 'أ', 'إ', 'آ', 'ٱ', 'ء', '\u0670'].includes(char)) return 'ا';
+    if (['ا', 'أ', 'إ', 'آ', 'ٱ', 'ء', '\u0670', '\u0654'].includes(char)) return 'ا';
     if (['ي', 'ى', 'ئ', '\u06CC'].includes(char)) return 'ي';
     if (['و', 'ؤ'].includes(char)) return 'و';
     if (['ه', 'ة', 'هـ'].includes(char)) return 'ه';
@@ -1910,7 +1910,7 @@ export function getNooraniWordMatches(
   const matches: NooraniMatchedWordResult[] = [];
 
   words.forEach(word => {
-    const cleanW = word.replace(/[^\u0621-\u064A\u0671\u0670]/g, '');
+    const cleanW = word.replace(/[^\u0621-\u064A\u0654\u0670\u0671]/g, '');
     if (!cleanW) return;
 
     const wordNormalizedSet = new Set(cleanW.split('').map(normalizeChar));

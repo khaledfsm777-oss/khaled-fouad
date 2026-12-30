@@ -1675,7 +1675,7 @@ export default function QuranOutput({
 
     // Normalize character for comparison (Alif, Ya, Waw, Ha variants)
     const normalizeChar = (char: string): string => {
-      if (['ا', 'أ', 'إ', 'آ', 'ٱ', 'ء', '\u0670'].includes(char)) return 'ا';
+      if (['ا', 'أ', 'إ', 'آ', 'ٱ', 'ء', '\u0670', '\u0654'].includes(char)) return 'ا';
       if (['ي', 'ى', 'ئ', '\u06CC'].includes(char)) return 'ي';
       if (['و', 'ؤ'].includes(char)) return 'و';
       if (['ه', 'ة', 'هـ'].includes(char)) return 'ه';
@@ -1701,7 +1701,7 @@ export default function QuranOutput({
     }[] = [];
 
     words.forEach(word => {
-      const cleanW = word.replace(/[^\u0621-\u064A\u0671\u0670]/g, '');
+      const cleanW = word.replace(/[^\u0621-\u064A\u0654\u0670\u0671]/g, '');
       if (!cleanW) return;
 
       const wordNormalizedSet = new Set(cleanW.split('').map(normalizeChar));
@@ -3582,7 +3582,7 @@ export default function QuranOutput({
                           }`}
                         >
                           <div className="flex items-center gap-1.5">
-                            <span className="quran-font font-black text-slate-900 text-sm bg-slate-200/50 px-1.5 py-0.5">{char}</span>
+                            <span className="quran-font font-black text-slate-900 text-sm bg-slate-200/50 px-1.5 py-0.5">{char === '\u0654' ? 'ـٔ' : char}</span>
                             <span className="text-[9px] text-slate-400 font-mono">({charValue})</span>
                           </div>
 

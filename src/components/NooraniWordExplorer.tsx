@@ -217,7 +217,7 @@ export default function NooraniWordExplorer({
   const surahDistinctLetters = useMemo(() => {
     if (!activeSurah || !activeSurah.letters) return [];
     const normalizeChar = (char: string): string => {
-      if (['ا', 'أ', 'إ', 'آ', 'ٱ', 'ء', '\u0670'].includes(char)) return 'ا';
+      if (['ا', 'أ', 'إ', 'آ', 'ٱ', 'ء', '\u0670', '\u0654'].includes(char)) return 'ا';
       if (['ي', 'ى', 'ئ', '\u06CC'].includes(char)) return 'ي';
       if (['و', 'ؤ'].includes(char)) return 'و';
       if (['ه', 'ة', 'هـ'].includes(char)) return 'ه';
@@ -805,7 +805,7 @@ export default function NooraniWordExplorer({
       const cleanW = removeTashkeel(vText).split(/\s+/).filter(Boolean);
       let vJummal = 0;
       cleanW.forEach(w => {
-        const clean = w.replace(/[^\u0621-\u064A\u0671\u0670]/g, '');
+        const clean = w.replace(/[^\u0621-\u064A\u0654\u0670\u0671]/g, '');
         for (const ch of clean) {
           vJummal += JUMMAL_MAP[ch] || 0;
         }
@@ -821,7 +821,7 @@ export default function NooraniWordExplorer({
         vText,
         vJummal,
         cleanW.length,
-        vText.replace(/[^\u0621-\u064A\u0671\u0670]/g, '').length,
+        vText.replace(/[^\u0621-\u064A\u0654\u0670\u0671]/g, '').length,
         g.matchedLetters.join(' - '),
         activeSurah.digitalRoot,
         quotientStr,
@@ -857,7 +857,7 @@ export default function NooraniWordExplorer({
         const cleanW = removeTashkeel(vText).split(/\s+/).filter(Boolean);
         let vJummal = 0;
         cleanW.forEach(w => {
-          const clean = w.replace(/[^\u0621-\u064A\u0671\u0670]/g, '');
+          const clean = w.replace(/[^\u0621-\u064A\u0654\u0670\u0671]/g, '');
           for (const ch of clean) {
             vJummal += JUMMAL_MAP[ch] || 0;
           }
@@ -872,7 +872,7 @@ export default function NooraniWordExplorer({
           verseText: vText,
           jummalValue: vJummal,
           wordCount: cleanW.length,
-          letterCount: vText.replace(/[^\u0621-\u064A\u0671\u0670]/g, '').length,
+          letterCount: vText.replace(/[^\u0621-\u064A\u0654\u0670\u0671]/g, '').length,
           matchedLetters: g.matchedLetters,
           isExact,
           quotientStr
