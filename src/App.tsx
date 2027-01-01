@@ -15,11 +15,18 @@ import { OfflinePackageModal } from './components/OfflinePackageModal';
 import { defaultAnkabutPresetText } from './utils/presets';
 import { useGlobalProgress } from './context/ProgressContext';
 import { safeStorage } from './utils/safeStorage';
+import {
+  generateNooraniConstantExcelBlob,
+  generateShared14And29ExcelBlob,
+  triggerExcelDownload,
+  NooraniConstantTarget
+} from './utils/nooraniConstantsExcel';
+import { GoldenTreasureModal } from './components/GoldenTreasureModal';
 import { 
   Compass, LayoutGrid, BookOpen, 
   Sparkles, FileText, Brain, GraduationCap, BarChart2, CheckCircle2,
   BookOpen as BookIcon, LogOut, Info, RefreshCw, ChevronLeft, Calendar, Mail,
-  Download, Smartphone, ChevronDown, ChevronUp
+  Download, Smartphone, ChevronDown, ChevronUp, Crown
 } from 'lucide-react';
 
 interface SavedSessionState {
@@ -120,6 +127,39 @@ export default function App() {
   const [showOfflineModal, setShowOfflineModal] = useState(false);
   // Collapsible state for 'About Program' card on main screen (folded by default)
   const [isAboutExpanded, setIsAboutExpanded] = useState(false);
+  const [exportingConstant, setExportingConstant] = useState<NooraniConstantTarget | 'shared' | null>(null);
+  const [exportNotice, setExportNotice] = useState<string | null>(null);
+  const [showTreasureModal, setShowTreasureModal] = useState(false);
+
+  const handleExportConstantExcel = async (target: NooraniConstantTarget) => {
+    try {
+      setExportingConstant(target);
+      setExportNotice(null);
+      const { blob, fileName } = await generateNooraniConstantExcelBlob(target);
+      triggerExcelDownload(blob, fileName);
+      setExportNotice(`تم تجهيز وتحميل ملف: ${fileName} بنجاح ✅`);
+    } catch (err) {
+      console.error('Failed to export Noorani constant Excel:', err);
+      setExportNotice(`تعذّر إنشاء ملف الرقم (${target})، يرجى المحاولة مرة أخرى.`);
+    } finally {
+      setExportingConstant(null);
+    }
+  };
+
+  const handleExportSharedTreasureExcel = async () => {
+    try {
+      setExportingConstant('shared');
+      setExportNotice(null);
+      const { blob, fileName } = await generateShared14And29ExcelBlob();
+      triggerExcelDownload(blob, fileName);
+      setExportNotice(`تم تجهيز وتحميل ملف الكنز: ${fileName} بنجاح ✨`);
+    } catch (err) {
+      console.error('Failed to export shared treasure Excel:', err);
+      setExportNotice('تعذّر إنشاء ملف الكنز المشترك، يرجى المحاولة مرة أخرى.');
+    } finally {
+      setExportingConstant(null);
+    }
+  };
 
   // Toggle state to preview chart inside output screen
   const [previewChartInOutput, setPreviewChartInOutput] = useState<boolean>(() => {
@@ -142,16 +182,26 @@ export default function App() {
   });
 
   const [verses, setVerses] = useState<Verse[]>(() => {
-    if (initialSession?.verses && Array.isArray(initialSession.verses) && initialSession.verses.length > 0) {
-      return initialSession.verses;
+    // Always recompute from the live engine when restoring a session so calculation
+    // updates (e.g., Uthmani hamza ـٔ / U+0654) never display stale cached values.
+    if (initialSession?.customInputText && !initialSession?.activeSurah) {
+      try {
+        const reparsed = parseAndAnalyzeVerses(initialSession.customInputText, 'auto', true);
+        if (reparsed.length > 0) return reparsed;
+      } catch {}
     }
     if (initialSession?.activeSurah) {
-      return reconstituteVersesForSurah(initialSession.activeSurah);
+      const fresh = reconstituteVersesForSurah(initialSession.activeSurah);
+      if (fresh.length > 0) return fresh;
     }
     if (initialSession?.customInputText) {
       try {
-        return parseAndAnalyzeVerses(initialSession.customInputText, 'auto', true);
+        const reparsed = parseAndAnalyzeVerses(initialSession.customInputText, 'auto', true);
+        if (reparsed.length > 0) return reparsed;
       } catch {}
+    }
+    if (initialSession?.verses && Array.isArray(initialSession.verses) && initialSession.verses.length > 0) {
+      return initialSession.verses;
     }
     return [];
   });
@@ -805,6 +855,125 @@ export default function App() {
             </div>
 
             
+            {/* Dedicated Excel Exports for Noorani Constants 14 & 29 (29 Noorani Surahs only) */}
+            <div className="bg-white border-2 border-[#064e3b] rounded-2xl overflow-hidden shadow-md text-right">
+              <div className="bg-[#064e3b] px-4 py-3 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b-2 border-[#d97706]">
+                <div>
+                  <h3 className="text-sm sm:text-base font-black text-white flex items-center gap-2">
+                    <span>📊</span>
+                    <span>تصدير تقارير الإكسيل للرقمَين (14 و 29) — السور النورانية الـ 29 فقط</span>
+                  </h3>
+                  <p className="text-xs text-[#d1fae5] font-semibold mt-0.5">
+                    كل ملف يحتوي 4 أوراق عمل: الآيات المطابقة (الكل) • اختزال الجُمّل • ملخص السور الـ 29 • الملخص العام بصيغ جمع آلية (SUM)
+                  </p>
+                </div>
+              </div>
+
+              <div className="p-4 sm:p-5 bg-[#fafaf7] space-y-3">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    disabled={exportingConstant !== null}
+                    onClick={() => handleExportConstantExcel(14)}
+                    className="bg-[#ecfdf5] hover:bg-[#d1fae5] border-2 border-[#059669] rounded-xl p-4 text-right transition-all flex items-center justify-between gap-3 cursor-pointer disabled:opacity-60 disabled:cursor-wait shadow-xs"
+                  >
+                    <div>
+                      <div className="text-sm font-black text-[#022c22]">
+                        ملف إكسيل الرقم (14) — الحروف النورانية
+                      </div>
+                      <div className="text-xs font-bold text-[#065f46] mt-1">
+                        مطابقات البرنامج (148) + اختزالات الجُمّل والكلمات والحروف والمجموع (402) • الموحّد: 511 آية
+                      </div>
+                    </div>
+                    <span className="shrink-0 bg-[#064e3b] text-white text-xs font-black px-3 py-2 rounded-lg flex items-center gap-1.5 whitespace-nowrap">
+                      <Download className="w-4 h-4" />
+                      {exportingConstant === 14 ? 'جاري التجهيز...' : 'تحميل (.xlsx)'}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={exportingConstant !== null}
+                    onClick={() => handleExportConstantExcel(29)}
+                    className="bg-[#fef3c7] hover:bg-[#fde68a] border-2 border-[#d97706] rounded-xl p-4 text-right transition-all flex items-center justify-between gap-3 cursor-pointer disabled:opacity-60 disabled:cursor-wait shadow-xs"
+                  >
+                    <div>
+                      <div className="text-sm font-black text-[#451a03]">
+                        ملف إكسيل الرقم (29) — السور النورانية
+                      </div>
+                      <div className="text-xs font-bold text-[#78350f] mt-1">
+                        مطابقات البرنامج (98) + اختزالات الجُمّل والكلمات والحروف والمجموع (12) • الموحّد: 110 آيات
+                      </div>
+                    </div>
+                    <span className="shrink-0 bg-[#92400e] text-white text-xs font-black px-3 py-2 rounded-lg flex items-center gap-1.5 whitespace-nowrap">
+                      <Download className="w-4 h-4" />
+                      {exportingConstant === 29 ? 'جاري التجهيز...' : 'تحميل (.xlsx)'}
+                    </span>
+                  </button>
+                </div>
+
+                {/* Radiant Bursting Golden Noorani Treasure Box (11 Shared Verses: 14 ∩ 29) */}
+                <div className="relative overflow-hidden rounded-2xl border-4 border-[#f59e0b] bg-[#451a03] p-4 sm:p-5 shadow-[0_0_32px_rgba(251,191,36,0.55),0_0_64px_rgba(245,158,11,0.28)]">
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 opacity-70 animate-pulse"
+                    style={{
+                      background:
+                        'radial-gradient(circle at 50% 50%, rgba(254,240,138,0.65) 0%, rgba(245,158,11,0.35) 35%, rgba(120,53,15,0.1) 68%, rgba(69,26,3,0) 85%)'
+                    }}
+                  />
+                  <Sparkles className="pointer-events-none absolute top-2 right-4 w-5 h-5 text-[#fef08a] animate-ping opacity-80" />
+                  <Sparkles className="pointer-events-none absolute bottom-2 left-6 w-5 h-5 text-[#fde047] animate-pulse" />
+                  <Sparkles className="pointer-events-none absolute top-3 left-1/3 w-4 h-4 text-white animate-ping opacity-60" />
+
+                  <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div className="space-y-1 text-right">
+                      <div className="inline-flex items-center gap-1.5 bg-[#fde047] text-[#451a03] border border-white px-2.5 py-0.5 rounded-full text-[11px] font-black shadow-xs">
+                        <Crown className="w-3.5 h-3.5 text-[#92400e]" />
+                        <span>كنز نوراني ذهبي • تقاطع الرقمَين (14 ∩ 29)</span>
+                      </div>
+                      <h4 className="text-base sm:text-lg font-black text-[#fffbeb]">
+                        صندوق الآيات الـ 11 المشتركة بين (14) و (29)
+                      </h4>
+                      <p className="text-xs font-bold text-[#fde68a] leading-relaxed">
+                        إجمالي الكلمات: <span className="font-mono text-white">78</span>
+                        {' • '}الحروف: <span className="font-mono text-white">348</span>
+                        {' • '}الجُمّل: <span className="font-mono text-white">24,100</span>
+                        {' ← '}الجذر: <span className="font-mono text-[#fef08a]">7</span>
+                        {' • '}تشمل الحفظ (الحجر: 9) وإبراهيم (13)
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setShowTreasureModal(true)}
+                        className="bg-[#fef08a] hover:bg-[#fde047] text-[#451a03] border-2 border-white font-black text-xs sm:text-sm px-4 py-2.5 rounded-xl flex items-center gap-2 cursor-pointer transition-all shadow-md"
+                      >
+                        <Sparkles className="w-4 h-4 text-[#b45309]" />
+                        <span>فتح صندوق الكنز (عرض الـ 11 آية)</span>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={exportingConstant !== null}
+                        onClick={handleExportSharedTreasureExcel}
+                        className="bg-[#92400e] hover:bg-[#78350f] text-[#fef3c7] border-2 border-[#fde047] font-black text-xs sm:text-sm px-4 py-2.5 rounded-xl flex items-center gap-2 cursor-pointer transition-all disabled:opacity-60 disabled:cursor-wait shadow-md"
+                      >
+                        <Download className="w-4 h-4" />
+                        <span>{exportingConstant === 'shared' ? 'جاري التجهيز...' : 'تحميل إكسيل الكنز (.xlsx)'}</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {exportNotice && (
+                  <div className="bg-white border-2 border-[#6ee7b7] rounded-xl px-4 py-2.5 text-xs font-black text-[#022c22] text-center">
+                    {exportNotice}
+                  </div>
+                )}
+              </div>
+            </div>
+
             {/* About Program section on Home Screen - Collapsible (Folded by default) */}
             <div className="bg-white border text-right border-amber-200/70 rounded-2xl relative shadow-sm overflow-hidden transition-all">
               <div className="absolute top-0 bottom-0 right-0 w-1.5 bg-emerald-800" />
@@ -1258,6 +1427,10 @@ export default function App() {
         </div>
       </footer>
 
+      <GoldenTreasureModal
+        isOpen={showTreasureModal}
+        onClose={() => setShowTreasureModal(false)}
+      />
     </div>
   );
 }

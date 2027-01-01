@@ -1410,16 +1410,19 @@ export default function QuranOutput({
       'معادلة البصمة الأحادية',
       'حالة التوافق المدمج',
       'اختزال الجمّل',
+      'اختزال الجُمّل (مجموع الأرقام)',
+      'تمييز اختزال الجُمّل (14 / 29)',
       'عدد الكلمات',
       'اختزال الكلمات',
       'عدد الحروف',
       'اختزال الحروف',
       'المجموع (كلمات+حروف)',
       'اختزال المجموع',
+      'اختزالات الكلمات والحروف والمجموع (14 / 29)',
       'التوافقات الستة المحققة'
     ];
 
-    const colWidths = [8, 8, 62, 12, 14, 13, 16, 16, 12, 20, 15, 12, 11, 12, 11, 12, 14, 12, 50];
+    const colWidths = [8, 8, 62, 12, 14, 13, 16, 16, 12, 20, 15, 12, 16, 22, 11, 12, 11, 12, 14, 12, 26, 56];
 
     const rows = tableRows.map((rowItem, idx) => {
       const v = rowItem.v;
@@ -1431,6 +1434,21 @@ export default function QuranOutput({
       const sumReduction = reduceDigitalRoot(sum);
       const dummySurah = { id: activeSurah.id, name: activeSurah.name, letters: track.letters, keyValue: track.keyValue, digitalRoot: track.digitalRoot };
       const comp = getCompatibilityDetails(v, dummySurah);
+      const calcDS = (num: number) => String(Math.abs(Math.floor(num || 0))).split('').reduce((s, d) => s + (parseInt(d, 10) || 0), 0);
+      const jummalDigitSum = comp.jummalDigitSum ?? calcDS(v.jummalValue);
+      const wDigitSum = comp.wordDigitSum ?? calcDS(v.wordCount);
+      const lDigitSum = comp.letterDigitSum ?? calcDS(v.letterCount);
+      const dDigitSum = comp.densityDigitSum ?? calcDS(sum);
+      const jummalSumLabel = jummalDigitSum === 29
+        ? 'اختزال الجُمّل = 29'
+        : jummalDigitSum === 14
+          ? 'اختزال الجُمّل = 14'
+          : '—';
+      const otherSumParts: string[] = [];
+      if (wDigitSum === 29 || wDigitSum === 14) otherSumParts.push(`كلمات: ${v.wordCount}→${wDigitSum}`);
+      if (lDigitSum === 29 || lDigitSum === 14) otherSumParts.push(`حروف: ${v.letterCount}→${lDigitSum}`);
+      if (dDigitSum === 29 || dDigitSum === 14) otherSumParts.push(`مجموع: ${sum}→${dDigitSum}`);
+      const otherSumsLabel = otherSumParts.length > 0 ? otherSumParts.join(' | ') : '—';
       
       const divisor = isNoorani ? (track.digitalRoot || 1) : getSurahCoefficient(activeSurah.id);
       const divisionResult = divisor > 0 ? (v.jummalValue / divisor) : 0;
@@ -1455,12 +1473,15 @@ export default function QuranOutput({
         equationStr,
         intTawheedStr,
         reduction,
+        jummalDigitSum,
+        jummalSumLabel,
         v.wordCount,
         wordsReduction,
         v.letterCount,
         lettersReduction,
         sum,
         sumReduction,
+        otherSumsLabel,
         achieved || 'لا يوجد'
       ];
     });
@@ -1506,12 +1527,15 @@ export default function QuranOutput({
       'معادلة البصمة الأحادية',
       'حالة التوافق المدمج',
       'اختزال الجمّل',
+      'اختزال الجُمّل (مجموع الأرقام)',
+      'تمييز اختزال الجُمّل (14 / 29)',
       'عدد كلمات الآية',
       'اختزال الكلمات',
       'عدد الحروف',
       'اختزال الحروف',
       'المجموع',
       'اختزال المجموع',
+      'اختزالات الكلمات والحروف والمجموع (14 / 29)',
       'التوافقات الستة المحققة'
     ];
     
@@ -1533,6 +1557,21 @@ export default function QuranOutput({
       };
 
       const comp = getCompatibilityDetails(v, dummySurah);
+      const calcDS = (num: number) => String(Math.abs(Math.floor(num || 0))).split('').reduce((s, d) => s + (parseInt(d, 10) || 0), 0);
+      const jummalDigitSum = comp.jummalDigitSum ?? calcDS(v.jummalValue);
+      const wDigitSum = comp.wordDigitSum ?? calcDS(v.wordCount);
+      const lDigitSum = comp.letterDigitSum ?? calcDS(v.letterCount);
+      const dDigitSum = comp.densityDigitSum ?? calcDS(sum);
+      const jummalSumLabel = jummalDigitSum === 29
+        ? 'اختزال الجُمّل = 29'
+        : jummalDigitSum === 14
+          ? 'اختزال الجُمّل = 14'
+          : '—';
+      const otherSumParts: string[] = [];
+      if (wDigitSum === 29 || wDigitSum === 14) otherSumParts.push(`كلمات: ${v.wordCount}→${wDigitSum}`);
+      if (lDigitSum === 29 || lDigitSum === 14) otherSumParts.push(`حروف: ${v.letterCount}→${lDigitSum}`);
+      if (dDigitSum === 29 || dDigitSum === 14) otherSumParts.push(`مجموع: ${sum}→${dDigitSum}`);
+      const otherSumsLabel = otherSumParts.length > 0 ? otherSumParts.join(' | ') : '—';
       const divisor = isNoorani ? (track.digitalRoot || 1) : getSurahCoefficient(activeSurah.id);
       const divisionResult = divisor > 0 ? (v.jummalValue / divisor) : 0;
       const isExact = divisor > 0 && v.jummalValue > 0 && v.jummalValue % divisor === 0;
@@ -1556,12 +1595,15 @@ export default function QuranOutput({
         equationStr,
         intTawheedStr,
         reduction,
+        jummalDigitSum,
+        `"${jummalSumLabel}"`,
         v.wordCount,
         wordsReduction,
         v.letterCount,
         lettersReduction,
         sum,
         sumReduction,
+        `"${otherSumsLabel}"`,
         `"${achieved || 'لا يوجد'}"`
       ];
     });
@@ -3290,11 +3332,34 @@ export default function QuranOutput({
 
                       {/* اختزال الجمّل */}
                       <td className="p-2 border border-slate-100 font-mono" title={getReductionExplanation(v.jummalValue).equation}>
-                        <div className="flex items-center justify-center">
-                          <span className="w-5 h-5 rounded-full bg-indigo-50 border border-indigo-300 flex items-center justify-center text-xs text-indigo-900 font-black">
-                            {reduction}
-                          </span>
-                        </div>
+                        {(() => {
+                          const jDigitSum = String(Math.abs(Math.floor(v.jummalValue || 0)))
+                            .split('')
+                            .reduce((s, d) => s + (parseInt(d, 10) || 0), 0);
+                          return (
+                            <div className="flex flex-col items-center justify-center gap-0.5">
+                              <span className="w-5 h-5 rounded-full bg-indigo-50 border border-indigo-300 flex items-center justify-center text-xs text-indigo-900 font-black">
+                                {reduction}
+                              </span>
+                              {jDigitSum === 29 && (
+                                <span
+                                  className="px-1 py-0.2 bg-[#fef3c7] text-[#78350f] border border-[#d97706] rounded text-[9px] font-black leading-tight whitespace-nowrap"
+                                  title="اختزال حساب الجُمّل (مجموع الأرقام الأولى) = 29"
+                                >
+                                  (29)
+                                </span>
+                              )}
+                              {jDigitSum === 14 && (
+                                <span
+                                  className="px-1 py-0.2 bg-[#ecfdf5] text-[#064e3b] border border-[#059669] rounded text-[9px] font-black leading-tight whitespace-nowrap"
+                                  title="اختزال حساب الجُمّل (مجموع الأرقام الأولى) = 14"
+                                >
+                                  (14)
+                                </span>
+                              )}
+                            </div>
+                          );
+                        })()}
                       </td>
 
                       {/* الكلمات */}
@@ -3302,11 +3367,34 @@ export default function QuranOutput({
 
                       {/* اختزال الكلمات */}
                       <td className="p-2 border border-slate-100 font-mono" title={getReductionExplanation(v.wordCount).equation}>
-                        <div className="flex items-center justify-center">
-                          <span className="w-5 h-5 rounded-full bg-emerald-50 border border-emerald-300 flex items-center justify-center text-xs text-emerald-900 font-black">
-                            {wordsReduction}
-                          </span>
-                        </div>
+                        {(() => {
+                          const wDigitSum = String(Math.abs(Math.floor(v.wordCount || 0)))
+                            .split('')
+                            .reduce((s, d) => s + (parseInt(d, 10) || 0), 0);
+                          return (
+                            <div className="flex flex-col items-center justify-center gap-0.5">
+                              <span className="w-5 h-5 rounded-full bg-emerald-50 border border-emerald-300 flex items-center justify-center text-xs text-emerald-900 font-black">
+                                {wordsReduction}
+                              </span>
+                              {wDigitSum === 29 && (
+                                <span
+                                  className="px-1 py-0.2 bg-[#fef3c7] text-[#78350f] border border-[#d97706] rounded text-[9px] font-black leading-tight whitespace-nowrap"
+                                  title="اختزال عدد الكلمات (مجموع الأرقام الأولى) = 29"
+                                >
+                                  (29)
+                                </span>
+                              )}
+                              {wDigitSum === 14 && (
+                                <span
+                                  className="px-1 py-0.2 bg-[#ecfdf5] text-[#064e3b] border border-[#059669] rounded text-[9px] font-black leading-tight whitespace-nowrap"
+                                  title="اختزال عدد الكلمات (مجموع الأرقام الأولى) = 14"
+                                >
+                                  (14)
+                                </span>
+                              )}
+                            </div>
+                          );
+                        })()}
                       </td>
 
                       {/* الحروف */}
@@ -3314,23 +3402,78 @@ export default function QuranOutput({
 
                       {/* اختزال الحروف */}
                       <td className="p-2 border border-slate-100 font-mono" title={getReductionExplanation(v.letterCount).equation}>
-                        <div className="flex items-center justify-center">
-                          <span className="w-5 h-5 rounded-full bg-blue-50 border border-blue-300 flex items-center justify-center text-xs text-blue-900 font-black">
-                            {lettersReduction}
-                          </span>
-                        </div>
+                        {(() => {
+                          const lDigitSum = String(Math.abs(Math.floor(v.letterCount || 0)))
+                            .split('')
+                            .reduce((s, d) => s + (parseInt(d, 10) || 0), 0);
+                          return (
+                            <div className="flex flex-col items-center justify-center gap-0.5">
+                              <span className="w-5 h-5 rounded-full bg-blue-50 border border-blue-300 flex items-center justify-center text-xs text-blue-900 font-black">
+                                {lettersReduction}
+                              </span>
+                              {lDigitSum === 29 && (
+                                <span
+                                  className="px-1 py-0.2 bg-[#fef3c7] text-[#78350f] border border-[#d97706] rounded text-[9px] font-black leading-tight whitespace-nowrap"
+                                  title="اختزال عدد الحروف (مجموع الأرقام الأولى) = 29"
+                                >
+                                  (29)
+                                </span>
+                              )}
+                              {lDigitSum === 14 && (
+                                <span
+                                  className="px-1 py-0.2 bg-[#ecfdf5] text-[#064e3b] border border-[#059669] rounded text-[9px] font-black leading-tight whitespace-nowrap"
+                                  title="اختزال عدد الحروف (مجموع الأرقام الأولى) = 14"
+                                >
+                                  (14)
+                                </span>
+                              )}
+                            </div>
+                          );
+                        })()}
                       </td>
 
                       {/* المجموع */}
                       <td className="p-2 border border-slate-100 font-mono text-slate-950 font-black bg-slate-50/50">{sumValue}</td>
 
                       {/* اختزال المجموع */}
-                      <td className="p-2 border border-slate-100 font-mono" title={getReductionExplanation(sumValue).equation}>
-                        <div className="flex items-center justify-center">
-                          <span className="w-5 h-5 rounded-full bg-amber-50 border border-amber-300 flex items-center justify-center text-xs text-amber-900 font-black">
-                            {sumReduction}
-                          </span>
-                        </div>
+                      <td
+                        className="p-2 border border-slate-100 font-mono"
+                        title={
+                          sumValue === 140
+                            ? `${getReductionExplanation(sumValue).equation} • (ملاحظة: 140 = 14 × 10 لكن مجموع أرقامه 1+4+0 = 5)`
+                            : sumValue === 290
+                              ? `${getReductionExplanation(sumValue).equation} • (ملاحظة: 290 = 29 × 10 لكن مجموع أرقامه 2+9+0 = 11 ← 2)`
+                              : getReductionExplanation(sumValue).equation
+                        }
+                      >
+                        {(() => {
+                          const dDigitSum = String(Math.abs(Math.floor(sumValue || 0)))
+                            .split('')
+                            .reduce((s, d) => s + (parseInt(d, 10) || 0), 0);
+                          return (
+                            <div className="flex flex-col items-center justify-center gap-0.5">
+                              <span className="w-5 h-5 rounded-full bg-amber-50 border border-amber-300 flex items-center justify-center text-xs text-amber-900 font-black">
+                                {sumReduction}
+                              </span>
+                              {dDigitSum === 29 && (
+                                <span
+                                  className="px-1 py-0.2 bg-[#fef3c7] text-[#78350f] border border-[#d97706] rounded text-[9px] font-black leading-tight whitespace-nowrap"
+                                  title="اختزال المجموع (كلمات + حروف — مجموع الأرقام الأولى) = 29"
+                                >
+                                  (29)
+                                </span>
+                              )}
+                              {dDigitSum === 14 && (
+                                <span
+                                  className="px-1 py-0.2 bg-[#ecfdf5] text-[#064e3b] border border-[#059669] rounded text-[9px] font-black leading-tight whitespace-nowrap"
+                                  title="اختزال المجموع (كلمات + حروف — مجموع الأرقام الأولى) = 14"
+                                >
+                                  (14)
+                                </span>
+                              )}
+                            </div>
+                          );
+                        })()}
                       </td>
 
                       {/* ملاحظات ونسخ */}

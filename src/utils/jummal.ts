@@ -1358,19 +1358,49 @@ export function getCompatibilityDetails(v: any, s: NooraniSurah | { id: number; 
   const isHijrah13LetterMatch = (letterCount === 13);
   const isHijrah13Match = isHijrah13DensityMatch || isHijrah13EquationMatch || isHijrah13WordMatch || isHijrah13LetterMatch;
 
+  // First-step digit sums across all 4 reduction columns (اختزال الجُمّل، الكلمات، الحروف، المجموع)
+  const jummalDigitSum = getDigitSum(jummal);
+  const wordDigitSum = getDigitSum(wordCount);
+  const letterDigitSum = getDigitSum(letterCount);
+  const densityDigitSum = getDigitSum(densityVal);
+
   // F) 29 (عدد السور النورانية المباركة في القرآن الكريم)
   const isNooraniSurahs29DensityMatch = (densityVal === 29);
   const isNooraniSurahs29EquationMatch = (newColumnProduct === 29);
   const isNooraniSurahs29WordMatch = (wordCount === 29);
   const isNooraniSurahs29LetterMatch = (letterCount === 29);
-  const isNooraniSurahs29Match = isNooraniSurahs29DensityMatch || isNooraniSurahs29EquationMatch || isNooraniSurahs29WordMatch || isNooraniSurahs29LetterMatch;
+  const isNooraniSurahs29JummalSumMatch = (jummalDigitSum === 29);
+  const isNooraniSurahs29WordSumMatch = (wordDigitSum === 29);
+  const isNooraniSurahs29LetterSumMatch = (letterDigitSum === 29);
+  const isNooraniSurahs29DensitySumMatch = (densityDigitSum === 29);
+  const isNooraniSurahs29Match =
+    isNooraniSurahs29DensityMatch ||
+    isNooraniSurahs29EquationMatch ||
+    isNooraniSurahs29WordMatch ||
+    isNooraniSurahs29LetterMatch ||
+    isNooraniSurahs29JummalSumMatch ||
+    isNooraniSurahs29WordSumMatch ||
+    isNooraniSurahs29LetterSumMatch ||
+    isNooraniSurahs29DensitySumMatch;
 
   // G) 14 (عدد الحروف النورانية المقطعة الفريدة)
   const isNooraniLetters14DensityMatch = (densityVal === 14);
   const isNooraniLetters14EquationMatch = (newColumnProduct === 14);
   const isNooraniLetters14WordMatch = (wordCount === 14);
   const isNooraniLetters14LetterMatch = (letterCount === 14);
-  const isNooraniLetters14Match = isNooraniLetters14DensityMatch || isNooraniLetters14EquationMatch || isNooraniLetters14WordMatch || isNooraniLetters14LetterMatch;
+  const isNooraniLetters14JummalSumMatch = (jummalDigitSum === 14);
+  const isNooraniLetters14WordSumMatch = (wordDigitSum === 14);
+  const isNooraniLetters14LetterSumMatch = (letterDigitSum === 14);
+  const isNooraniLetters14DensitySumMatch = (densityDigitSum === 14);
+  const isNooraniLetters14Match =
+    isNooraniLetters14DensityMatch ||
+    isNooraniLetters14EquationMatch ||
+    isNooraniLetters14WordMatch ||
+    isNooraniLetters14LetterMatch ||
+    isNooraniLetters14JummalSumMatch ||
+    isNooraniLetters14WordSumMatch ||
+    isNooraniLetters14LetterSumMatch ||
+    isNooraniLetters14DensitySumMatch;
 
   // STRICT RULE: Only Noorani constants (29 and 14) are authorized to grant integrated compatibility
   const isNooraniConstantsMatch = isNooraniSurahs29Match || isNooraniLetters14Match;
@@ -1444,6 +1474,18 @@ export function getCompatibilityDetails(v: any, s: NooraniSurah | { id: number; 
   } else if (isNooraniSurahs29LetterMatch) {
     compactReasons.push(`بصمة السور النورانية حروف (29)`);
   }
+  if (isNooraniSurahs29JummalSumMatch) {
+    compactReasons.push(`بصمة السور النورانية اختزال الجُمّل (29)`);
+  }
+  if (isNooraniSurahs29WordSumMatch) {
+    compactReasons.push(`بصمة السور النورانية اختزال الكلمات (29)`);
+  }
+  if (isNooraniSurahs29LetterSumMatch) {
+    compactReasons.push(`بصمة السور النورانية اختزال الحروف (29)`);
+  }
+  if (isNooraniSurahs29DensitySumMatch) {
+    compactReasons.push(`بصمة السور النورانية اختزال المجموع (29)`);
+  }
 
   // 14 (Noorani Letters - الثابت النوراني المعتمد للتوافق المدمج):
   if (isNooraniLetters14DensityMatch) {
@@ -1454,6 +1496,18 @@ export function getCompatibilityDetails(v: any, s: NooraniSurah | { id: number; 
     compactReasons.push(`بصمة الحروف النورانية كلمات (14)`);
   } else if (isNooraniLetters14LetterMatch) {
     compactReasons.push(`بصمة الحروف النورانية حروف (14)`);
+  }
+  if (isNooraniLetters14JummalSumMatch) {
+    compactReasons.push(`بصمة الحروف النورانية اختزال الجُمّل (14)`);
+  }
+  if (isNooraniLetters14WordSumMatch) {
+    compactReasons.push(`بصمة الحروف النورانية اختزال الكلمات (14)`);
+  }
+  if (isNooraniLetters14LetterSumMatch) {
+    compactReasons.push(`بصمة الحروف النورانية اختزال الحروف (14)`);
+  }
+  if (isNooraniLetters14DensitySumMatch) {
+    compactReasons.push(`بصمة الحروف النورانية اختزال المجموع (14)`);
   }
 
   // Surah Match:
@@ -1623,16 +1677,28 @@ export function getCompatibilityDetails(v: any, s: NooraniSurah | { id: number; 
     isHijrah13EquationMatch,
     isHijrah13WordMatch,
     isHijrah13LetterMatch,
+    jummalDigitSum,
+    wordDigitSum,
+    letterDigitSum,
+    densityDigitSum,
     isNooraniSurahs29Match,
     isNooraniSurahs29DensityMatch,
     isNooraniSurahs29EquationMatch,
     isNooraniSurahs29WordMatch,
     isNooraniSurahs29LetterMatch,
+    isNooraniSurahs29JummalSumMatch,
+    isNooraniSurahs29WordSumMatch,
+    isNooraniSurahs29LetterSumMatch,
+    isNooraniSurahs29DensitySumMatch,
     isNooraniLetters14Match,
     isNooraniLetters14DensityMatch,
     isNooraniLetters14EquationMatch,
     isNooraniLetters14WordMatch,
     isNooraniLetters14LetterMatch,
+    isNooraniLetters14JummalSumMatch,
+    isNooraniLetters14WordSumMatch,
+    isNooraniLetters14LetterSumMatch,
+    isNooraniLetters14DensitySumMatch,
     isSpecialConstantsMatch,
     isOriginalMatch,
     isDensityMatch,
@@ -1758,6 +1824,30 @@ export function getAchievedCompatibilities(v: any, s: NooraniSurah): string[] {
   }
   if (comp.isTawheedCompatibleSelf) {
     achieved.push("التوافق التوحيدي الذاتي 🌟");
+  }
+  if (comp.isNooraniSurahs29JummalSumMatch) {
+    achieved.push("بصمة السور النورانية: اختزال الجُمّل = 29");
+  }
+  if (comp.isNooraniSurahs29WordSumMatch) {
+    achieved.push(`بصمة السور النورانية: اختزال الكلمات = 29 (${v.wordCount})`);
+  }
+  if (comp.isNooraniSurahs29LetterSumMatch) {
+    achieved.push(`بصمة السور النورانية: اختزال الحروف = 29 (${v.letterCount})`);
+  }
+  if (comp.isNooraniSurahs29DensitySumMatch) {
+    achieved.push(`بصمة السور النورانية: اختزال المجموع = 29 (${(v.wordCount || 0) + (v.letterCount || 0)})`);
+  }
+  if (comp.isNooraniLetters14JummalSumMatch) {
+    achieved.push("بصمة الحروف النورانية: اختزال الجُمّل = 14");
+  }
+  if (comp.isNooraniLetters14WordSumMatch) {
+    achieved.push(`بصمة الحروف النورانية: اختزال الكلمات = 14 (${v.wordCount})`);
+  }
+  if (comp.isNooraniLetters14LetterSumMatch) {
+    achieved.push(`بصمة الحروف النورانية: اختزال الحروف = 14 (${v.letterCount})`);
+  }
+  if (comp.isNooraniLetters14DensitySumMatch) {
+    achieved.push(`بصمة الحروف النورانية: اختزال المجموع = 14 (${(v.wordCount || 0) + (v.letterCount || 0)})`);
   }
   return achieved;
 }
@@ -2003,25 +2093,43 @@ export class IntegratedCompatibilityManager {
     // 1. Registered Matches (التوافقات المسجلة)
     // STRICT RULE: Only Noorani constants (29 and 14) are authorized for Noorani integrated compatibility
     if (comp.isNooraniSurahs29Match) {
+      const sumParts29: string[] = [];
+      if (comp.isNooraniSurahs29JummalSumMatch) sumParts29.push('الجُمّل');
+      if (comp.isNooraniSurahs29WordSumMatch) sumParts29.push('الكلمات');
+      if (comp.isNooraniSurahs29LetterSumMatch) sumParts29.push('الحروف');
+      if (comp.isNooraniSurahs29DensitySumMatch) sumParts29.push('المجموع');
       registered.push({
         id: 'noorani_surahs_29',
-        name: 'بصمة السور النورانية (29)',
+        name: sumParts29.length > 0
+          ? `بصمة السور النورانية (29 — اختزال ${sumParts29.join('، ')})`
+          : 'بصمة السور النورانية (29)',
         category: 'registered',
         type: 'constant',
         matchedValue: 29,
-        description: 'توافق نوراني مباشر مع عدد السور النورانية المباركة الـ 29 المفتتحة بالحروف المقطعة في المصحف الشريف.',
+        description: sumParts29.length > 0
+          ? `توافق نوراني عبر اختزال (${sumParts29.join('، ')}) = 29 مع عدد السور النورانية المباركة الـ 29.`
+          : 'توافق نوراني مباشر مع عدد السور النورانية المباركة الـ 29 المفتتحة بالحروف المقطعة في المصحف الشريف.',
         status: 'achieved'
       });
     }
 
     if (comp.isNooraniLetters14Match) {
+      const sumParts14: string[] = [];
+      if (comp.isNooraniLetters14JummalSumMatch) sumParts14.push('الجُمّل');
+      if (comp.isNooraniLetters14WordSumMatch) sumParts14.push('الكلمات');
+      if (comp.isNooraniLetters14LetterSumMatch) sumParts14.push('الحروف');
+      if (comp.isNooraniLetters14DensitySumMatch) sumParts14.push('المجموع');
       registered.push({
         id: 'noorani_letters_14',
-        name: 'بصمة الحروف النورانية (14)',
+        name: sumParts14.length > 0
+          ? `بصمة الحروف النورانية (14 — اختزال ${sumParts14.join('، ')})`
+          : 'بصمة الحروف النورانية (14)',
         category: 'registered',
         type: 'constant',
         matchedValue: 14,
-        description: 'توافق نوراني مباشر مع عدد الحروف النورانية المقطعة الفريدة (14 حرفاً) أصول فواتح التنزيل.',
+        description: sumParts14.length > 0
+          ? `توافق نوراني عبر اختزال (${sumParts14.join('، ')}) = 14 مع عدد الحروف النورانية المقطعة الفريدة (14 حرفاً).`
+          : 'توافق نوراني مباشر مع عدد الحروف النورانية المقطعة الفريدة (14 حرفاً) أصول فواتح التنزيل.',
         status: 'achieved'
       });
     }

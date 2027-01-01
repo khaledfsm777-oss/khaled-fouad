@@ -337,12 +337,42 @@ export async function generateTableExcelBlob({
         };
       }
 
-      // Zebra striping for pleasant readability
-      cell.fill = {
-        type: 'pattern',
-        pattern: 'solid',
-        fgColor: { argb: isEven ? 'FFFFFFFF' : 'FFF8FAFC' }
-      };
+      // Zebra striping for pleasant readability, with special highlight for Jummal/Word/Letter/Sum digit sums = 29 or 14
+      const isJummal29Tag = cellStr === 'اختزال الجُمّل = 29' || cellStr.includes('→29');
+      const isJummal14Tag = cellStr === 'اختزال الجُمّل = 14' || cellStr.includes('→14');
+      if (isJummal29Tag) {
+        cell.fill = {
+          type: 'pattern',
+          pattern: 'solid',
+          fgColor: { argb: 'FFFEF3C7' }
+        };
+        cell.font = {
+          name: 'Calibri',
+          size: 10.5,
+          bold: true,
+          color: { argb: 'FF78350F' }
+        };
+        cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+      } else if (isJummal14Tag) {
+        cell.fill = {
+          type: 'pattern',
+          pattern: 'solid',
+          fgColor: { argb: 'FFECFDF5' }
+        };
+        cell.font = {
+          name: 'Calibri',
+          size: 10.5,
+          bold: true,
+          color: { argb: 'FF064E3B' }
+        };
+        cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+      } else {
+        cell.fill = {
+          type: 'pattern',
+          pattern: 'solid',
+          fgColor: { argb: isEven ? 'FFFFFFFF' : 'FFF8FAFC' }
+        };
+      }
 
       // Table cell borders: Inner grid + Solid outer closing lines
       cell.border = {

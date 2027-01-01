@@ -566,18 +566,36 @@ export default function SmartSearch({ verses, activeSurah }: SmartSearchProps) {
       'الهيكل البنياني',
       'الكثافة اللفظية',
       'الاختزال الرقمي',
+      'اختزال الجُمّل (مجموع الأرقام)',
+      'تمييز اختزال الجُمّل (14 / 29)',
       'عدد الكلمات',
       'عدد الحروف',
+      'اختزالات الكلمات والحروف والمجموع (14 / 29)',
       'حالة التحقق والتوافق'
     ];
 
-    const colWidths = [6, 10, 18, 68, 14, 16, 16, 14, 12, 12, 22];
+    const colWidths = [6, 10, 18, 68, 14, 16, 16, 14, 16, 22, 12, 12, 26, 22];
 
     const rows = sortedAndFilteredVerses.map((v, idx) => {
       const compLabel = v.compatibility ? v.compatibility.statusLabel : 'N/A';
       const structuralVal = v.compatibility ? v.compatibility.structuralVal : v.jummalValue;
       const densityVal = v.compatibility ? v.compatibility.densityVal : (v.wordCount + v.letterCount);
       const sName = v.surahName || (activeSurah ? activeSurah.name : '');
+      const calcDS = (num: number) => String(Math.abs(Math.floor(num || 0))).split('').reduce((s, d) => s + (parseInt(d, 10) || 0), 0);
+      const jummalDigitSum = calcDS(v.jummalValue);
+      const wDigitSum = calcDS(v.wordCount);
+      const lDigitSum = calcDS(v.letterCount);
+      const dDigitSum = calcDS(v.wordCount + v.letterCount);
+      const jummalSumLabel = jummalDigitSum === 29
+        ? 'اختزال الجُمّل = 29'
+        : jummalDigitSum === 14
+          ? 'اختزال الجُمّل = 14'
+          : '—';
+      const otherParts: string[] = [];
+      if (wDigitSum === 29 || wDigitSum === 14) otherParts.push(`كلمات: ${v.wordCount}→${wDigitSum}`);
+      if (lDigitSum === 29 || lDigitSum === 14) otherParts.push(`حروف: ${v.letterCount}→${lDigitSum}`);
+      if (dDigitSum === 29 || dDigitSum === 14) otherParts.push(`مجموع: ${v.wordCount + v.letterCount}→${dDigitSum}`);
+      const otherSumsLabel = otherParts.length > 0 ? otherParts.join(' | ') : '—';
       return [
         idx + 1,
         parseInt(v.verseNumber, 10) || v.verseNumber,
@@ -587,8 +605,11 @@ export default function SmartSearch({ verses, activeSurah }: SmartSearchProps) {
         structuralVal,
         densityVal,
         reduceDigitalRoot(v.jummalValue),
+        jummalDigitSum,
+        jummalSumLabel,
         v.wordCount,
         v.letterCount,
+        otherSumsLabel,
         compLabel
       ];
     });
