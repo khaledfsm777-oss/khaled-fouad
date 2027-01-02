@@ -152,13 +152,12 @@ function buildVerseDetailSheet(
     'اختزال الجُمّل (مجموع الأرقام)',
     'الجذر الأحادي',
     'الكثافة (ك+ح)',
-    'ناتج المعادلة',
     `تطابق البرنامج (${target})`,
-    `تطابق اختزال الجُمّل (${target})`,
+    `تطابق الاختزالات (${target})`,
     'أسباب التطابق التفصيلية'
   ];
 
-  const widths = [7, 11, 18, 14, 11, 68, 12, 12, 15, 16, 12, 13, 14, 14, 15, 36];
+  const widths = [7, 11, 18, 14, 11, 86, 12, 12, 15, 16, 12, 13, 14, 15, 38];
   ws.columns = headers.map((h, i) => ({ header: h, key: `c${i}`, width: widths[i] }));
   styleHeaderRow(ws.getRow(1), headers.length);
 
@@ -176,7 +175,6 @@ function buildVerseDetailSheet(
       item.jummalDigitSum,
       item.jummalRoot,
       item.densityVal,
-      item.equationProduct,
       item.isAppMatch ? 'نعم ✓' : '—',
       item.isDigitSumMatch ? 'نعم ✓' : '—',
       item.matchReasons
@@ -190,8 +188,8 @@ function buildVerseDetailSheet(
 
     row.eachCell({ includeEmpty: true }, (cell, colNumber) => {
       const isAyahCol = colNumber === 6;
-      const isReasonCol = colNumber === 16;
-      const isNumeric = [1, 2, 5, 7, 8, 9, 10, 11, 12, 13].includes(colNumber);
+      const isReasonCol = colNumber === 15;
+      const isNumeric = [1, 2, 5, 7, 8, 9, 10, 11, 12].includes(colNumber);
 
       cell.fill = {
         type: 'pattern',
@@ -200,7 +198,7 @@ function buildVerseDetailSheet(
       };
       cell.font = {
         name: 'Calibri',
-        size: isAyahCol ? 11.5 : 10.5,
+        size: isAyahCol ? 12 : 10.5,
         bold: colNumber === 9 || colNumber === 5 || (colNumber === 10 && item.isDigitSumMatch),
         color: { argb: colNumber === 9 ? TEXT_EMERALD : TEXT_DARK }
       };
@@ -227,7 +225,7 @@ function buildVerseDetailSheet(
 
     row.height = Math.max(
       computeRowHeight(item.text, widths[5]),
-      computeRowHeight(item.matchReasons, widths[15])
+      computeRowHeight(item.matchReasons, widths[14])
     );
   });
 
@@ -248,20 +246,36 @@ function buildVerseDetailSheet(
           { formula: `SUM(J2:J${lastDataRow})` },
           { formula: `SUM(K2:K${lastDataRow})` },
           { formula: `SUM(L2:L${lastDataRow})` },
-          { formula: `SUM(M2:M${lastDataRow})` },
+          { formula: `COUNTIF(M2:M${lastDataRow},"نعم ✓")` },
           { formula: `COUNTIF(N2:N${lastDataRow},"نعم ✓")` },
-          { formula: `COUNTIF(O2:O${lastDataRow},"نعم ✓")` },
           `مطابق لرقم (${target})`
         ]
-      : [0, '—', 'لا توجد آيات مطابقة', '—', 0, '—', 0, 0, 0, 0, 0, 0, 0, 0, 0, '—'];
+      : [0, '—', 'لا توجد آيات مطابقة', '—', 0, '—', 0, 0, 0, 0, 0, 0, 0, 0, '—'];
 
   const totalRow = ws.addRow(totalValues);
-  styleTotalRow(totalRow, headers.length, new Set([1, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15]));
+  styleTotalRow(totalRow, headers.length, new Set([1, 5, 7, 8, 9, 10, 11, 12, 13, 14]));
 }
 
-export async function generateNooraniConstantExcelBlob(
-  target: NooraniConstantTarget
-): Promise<{ blob: Blob; fileName: string }> {
+export type CachedConstantResult = {
+  allMatched: MatchedRowData[];
+  digitSumOnlyMatched: MatchedRowData[];
+  appMatchesCount: number;
+  totals: {
+    count: number;
+    sumVerseNumbers: number;
+    sumWords: number;
+    sumLetters: number;
+    sumJummal: number;
+    sumJummalRoot: number;
+  };
+};
+
+const constantDataCache = new Map<NooraniConstantTarget, CachedConstantResult>();
+
+export function getNooraniConstantData(target: NooraniConstantTarget): CachedConstantResult {
+  const cached = constantDataCache.get(target);
+  if (cached) return cached;
+
   const allVerses: Verse[] = getNoorani29Verses();
   const nooraniMap = new Map(NOORANI_SURAHS.map((s, idx) => [s.id, { surah: s, rank: idx + 1 }]));
 
@@ -341,9 +355,32 @@ export async function generateNooraniConstantExcelBlob(
     }
   }
 
-  // Sort cleanly by Surah Mushaf order then verse number
   allMatched.sort((a, b) => a.surahId - b.surahId || a.verseNumber - b.verseNumber);
   digitSumOnlyMatched.sort((a, b) => a.surahId - b.surahId || a.verseNumber - b.verseNumber);
+
+  const sumJummal = allMatched.reduce((a, r) => a + r.jummalValue, 0);
+  const result: CachedConstantResult = {
+    allMatched,
+    digitSumOnlyMatched,
+    appMatchesCount: allMatched.filter(r => r.isAppMatch).length,
+    totals: {
+      count: allMatched.length,
+      sumVerseNumbers: allMatched.reduce((a, r) => a + r.verseNumber, 0),
+      sumWords: allMatched.reduce((a, r) => a + r.wordCount, 0),
+      sumLetters: allMatched.reduce((a, r) => a + r.letterCount, 0),
+      sumJummal,
+      sumJummalRoot: sumJummal > 0 ? reduceDigitalRoot(sumJummal) : 0
+    }
+  };
+  constantDataCache.set(target, result);
+  return result;
+}
+
+export async function generateNooraniConstantExcelBlob(
+  target: NooraniConstantTarget
+): Promise<{ blob: Blob; fileName: string }> {
+  const allVerses: Verse[] = getNoorani29Verses();
+  const { allMatched, digitSumOnlyMatched } = getNooraniConstantData(target);
 
   const wb = new ExcelJS.Workbook();
   wb.creator = 'منظومة البنيان الرقمي للقرآن الكريم';
@@ -555,7 +592,7 @@ export async function generateNooraniConstantExcelBlob(
   };
 
   const buffer = await wb.xlsx.writeBuffer();
-  const blob = new Blob([buffer], {
+  const blob = new Blob([new Uint8Array(buffer as ArrayBuffer)], {
     type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
   });
 
@@ -566,16 +603,29 @@ export async function generateNooraniConstantExcelBlob(
 }
 
 export function triggerExcelDownload(blob: Blob, fileName: string): void {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = fileName;
-  document.body.appendChild(a);
-  a.click();
-  setTimeout(() => {
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  }, 500);
+  try {
+    const safeBlob = blob.type
+      ? blob
+      : new Blob([blob], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const url = URL.createObjectURL(safeBlob);
+    const a = document.createElement('a');
+    a.style.display = 'none';
+    a.href = url;
+    a.setAttribute('download', fileName);
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      try {
+        if (document.body.contains(a)) document.body.removeChild(a);
+      } catch { /* ignore */ }
+      try {
+        URL.revokeObjectURL(url);
+      } catch { /* ignore */ }
+    }, 5000);
+  } catch (err) {
+    console.error('Excel download trigger failed:', err);
+    throw err;
+  }
 }
 
 export interface Shared14And29Verse {
@@ -597,7 +647,7 @@ export interface Shared14And29Verse {
   reasons29: string;
 }
 
-export function getShared14And29Verses(): {
+type SharedResult = {
   verses: Shared14And29Verse[];
   totals: {
     count: number;
@@ -612,7 +662,12 @@ export function getShared14And29Verses(): {
     totalJummalDigitSum: number;
     totalJummalRoot: number;
   };
-} {
+};
+
+let cachedSharedData: SharedResult | null = null;
+
+export function getShared14And29Verses(): SharedResult {
+  if (cachedSharedData) return cachedSharedData;
   const allVerses: Verse[] = getNoorani29Verses();
   const nooraniMap = new Map(NOORANI_SURAHS.map(s => [s.id, s]));
   const shared: Shared14And29Verse[] = [];
@@ -674,7 +729,7 @@ export function getShared14And29Verses(): {
   shared.sort((a, b) => a.surahId - b.surahId || a.verseNumber - b.verseNumber);
 
   const sumJummal = shared.reduce((a, r) => a + r.jummalValue, 0);
-  return {
+  cachedSharedData = {
     verses: shared,
     totals: {
       count: shared.length,
@@ -690,6 +745,7 @@ export function getShared14And29Verses(): {
       totalJummalRoot: reduceDigitalRoot(sumJummal)
     }
   };
+  return cachedSharedData;
 }
 
 export async function generateShared14And29ExcelBlob(): Promise<{ blob: Blob; fileName: string }> {
@@ -700,7 +756,7 @@ export async function generateShared14And29ExcelBlob(): Promise<{ blob: Blob; fi
   wb.created = new Date();
   wb.views = [{ x: 0, y: 0, width: 28000, height: 16000, firstSheet: 0, activeTab: 0, visibility: 'visible' }];
 
-  const ws = wb.addWorksheet('كنز الآيات المشتركة 14 و 29', {
+  const ws = wb.addWorksheet('الصندوق النوراني الذهبي', {
     views: [{ state: 'frozen', ySplit: 1, activeCell: 'A2', rightToLeft: true, showGridLines: true }]
   });
 
@@ -717,11 +773,10 @@ export async function generateShared14And29ExcelBlob(): Promise<{ blob: Blob; fi
     'اختزال الجُمّل',
     'الجذر الأحادي',
     'الكثافة (ك+ح)',
-    'ناتج المعادلة',
     'تحقق الرقم 14',
     'تحقق الرقم 29'
   ];
-  const widths = [6, 11, 16, 14, 10, 68, 12, 12, 15, 14, 12, 13, 14, 22, 20];
+  const widths = [6, 11, 16, 14, 10, 88, 12, 12, 15, 14, 12, 13, 24, 22];
   ws.columns = headers.map((h, i) => ({ header: h, key: `sh${i}`, width: widths[i] }));
 
   // Golden treasure header
@@ -753,7 +808,6 @@ export async function generateShared14And29ExcelBlob(): Promise<{ blob: Blob; fi
       v.jummalDigitSum,
       v.jummalRoot,
       v.densityVal,
-      v.equationProduct,
       v.reasons14,
       v.reasons29
     ]);
@@ -764,17 +818,17 @@ export async function generateShared14And29ExcelBlob(): Promise<{ blob: Blob; fi
       cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: bg } };
       cell.font = {
         name: 'Calibri',
-        size: isAyah ? 11.5 : 10.5,
+        size: isAyah ? 12 : 10.5,
         bold: [5, 9, 10, 11].includes(colNumber),
         color: { argb: colNumber === 9 ? 'FF78350F' : TEXT_DARK }
       };
       cell.alignment = {
         vertical: 'middle',
         horizontal: isAyah ? 'right' : 'center',
-        wrapText: isAyah || colNumber >= 14,
+        wrapText: isAyah || colNumber >= 13,
         indent: isAyah ? 1 : 0
       };
-      if ([7, 8, 9, 10, 12, 13].includes(colNumber)) cell.numFmt = '#,##0';
+      if ([7, 8, 9, 10, 12].includes(colNumber)) cell.numFmt = '#,##0';
       cell.border = {
         top: { style: 'thin', color: { argb: 'FFFDE68A' } },
         bottom: { style: 'thin', color: { argb: 'FFFDE68A' } },
@@ -790,7 +844,7 @@ export async function generateShared14And29ExcelBlob(): Promise<{ blob: Blob; fi
     verses.length,
     '—',
     `المجموع العام (${verses.length} آيات)`,
-    'كنز 14 ∩ 29',
+    '14 ∩ 29',
     { formula: `SUM(E2:E${lastRow})` },
     `مجموع الجُمّل = ${totals.sumJummal.toLocaleString('en-US')} ← اختزاله = ${totals.totalJummalDigitSum} ← الجذر = ${totals.totalJummalRoot}`,
     { formula: `SUM(G2:G${lastRow})` },
@@ -799,17 +853,282 @@ export async function generateShared14And29ExcelBlob(): Promise<{ blob: Blob; fi
     { formula: `SUM(J2:J${lastRow})` },
     { formula: `SUM(K2:K${lastRow})` },
     { formula: `SUM(L2:L${lastRow})` },
-    { formula: `SUM(M2:M${lastRow})` },
     `اختزال المجموع = ${totals.totalJummalDigitSum}`,
     `جذر المجموع = ${totals.totalJummalRoot}`
   ]);
-  styleTotalRow(totalRow, headers.length, new Set([1, 5, 7, 8, 9, 10, 11, 12, 13]));
+  styleTotalRow(totalRow, headers.length, new Set([1, 5, 7, 8, 9, 10, 11, 12]));
 
   const buffer = await wb.xlsx.writeBuffer();
   return {
-    blob: new Blob([buffer], {
+    blob: new Blob([new Uint8Array(buffer as ArrayBuffer)], {
       type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
     }),
-    fileName: 'كنز_الآيات_المشتركة_14_و_29.xlsx'
+    fileName: 'الصندوق_النوراني_الذهبي_14_و_29.xlsx'
+  };
+}
+
+export interface NooraniDuaEntry {
+  surahId: number;
+  surahName: string;
+  letters: string;
+  verseNumber: number;
+  title: string;
+  text: string;
+  wordCount: number;
+  letterCount: number;
+  jummalValue: number;
+  jummalDigitSum: number;
+  jummalRoot: number;
+  densityVal: number;
+  equationProduct: number;
+  group: '14' | '29' | 'both';
+  reasons14: string;
+  reasons29: string;
+}
+
+const NOORANI_DUA_META: Array<{ surahId: number; verseNumber: number; title: string }> = [
+  { surahId: 2, verseNumber: 127, title: 'دعاء إبراهيم وإسماعيل عليهما السلام بالقبول' },
+  { surahId: 2, verseNumber: 201, title: 'دعاء خيري الدنيا والآخرة والوقاية من النار' },
+  { surahId: 2, verseNumber: 250, title: 'دعاء الصبر والثبات والنصر' },
+  { surahId: 2, verseNumber: 260, title: 'سؤال ودعاء إبراهيم لاطمئنان القلب' },
+  { surahId: 3, verseNumber: 26, title: 'دعاء اللهم مالك الملك' },
+  { surahId: 3, verseNumber: 173, title: 'ذكر التوكل والكفاية (حسبنا الله ونعم الوكيل)' },
+  { surahId: 3, verseNumber: 194, title: 'دعاء أولي الألباب بالوفاء وعدم الخزي' },
+  { surahId: 7, verseNumber: 126, title: 'دعاء الصبر وحسن الخاتمة على الإسلام' },
+  { surahId: 7, verseNumber: 155, title: 'دعاء موسى عليه السلام بالمغفرة والرحمة' },
+  { surahId: 7, verseNumber: 189, title: 'دعاء الوالدَين بالذرية الصالحة والشكر' },
+  { surahId: 10, verseNumber: 10, title: 'دعاء وتسبيح أهل الجنة' },
+  { surahId: 10, verseNumber: 88, title: 'دعاء موسى عليه السلام على فرعون وملئه' },
+  { surahId: 12, verseNumber: 33, title: 'دعاء يوسف عليه السلام بالعصمة وصرف الكيد' },
+  { surahId: 14, verseNumber: 37, title: 'دعاء إبراهيم للذرية والبيت الحرام' },
+  { surahId: 14, verseNumber: 39, title: 'ثناء إبراهيم عليه السلام على سميع الدعاء' },
+  { surahId: 14, verseNumber: 41, title: 'دعاء المغفرة للوالدَين وللمؤمنين' },
+  { surahId: 19, verseNumber: 4, title: 'مناجاة زكريا عليه السلام' },
+  { surahId: 20, verseNumber: 73, title: 'دعاء المغفرة وقبول الإيمان' },
+  { surahId: 28, verseNumber: 16, title: 'دعاء موسى عليه السلام بالتوبة والمغفرة' },
+  { surahId: 40, verseNumber: 8, title: 'دعاء حملة العرش للمؤمنين وأهليهم' }
+];
+
+type DuasResult = {
+  duas: NooraniDuaEntry[];
+  count14: number;
+  count29: number;
+  countBoth: number;
+  totals: {
+    count: number;
+    sumWords: number;
+    sumLetters: number;
+    sumJummal: number;
+    totalJummalDigitSum: number;
+    totalJummalRoot: number;
+  };
+};
+
+let cachedDuasData: DuasResult | null = null;
+
+export function getNooraniDuasFrom14And29(): DuasResult {
+  if (cachedDuasData) return cachedDuasData;
+  const allVerses: Verse[] = getNoorani29Verses();
+  const nooraniMap = new Map(NOORANI_SURAHS.map(s => [s.id, s]));
+  const verseLookup = new Map<string, Verse>();
+  for (const v of allVerses) {
+    const vn = typeof v.verseNumber === 'number' ? v.verseNumber : (parseInt(String(v.verseNumber), 10) || 1);
+    verseLookup.set(`${v.surahId}:${vn}`, v);
+  }
+
+  const duas: NooraniDuaEntry[] = [];
+  for (const meta of NOORANI_DUA_META) {
+    const v = verseLookup.get(`${meta.surahId}:${meta.verseNumber}`);
+    const surah = nooraniMap.get(meta.surahId);
+    if (!v || !surah) continue;
+
+    const comp = getCompatibilityDetails(v, surah);
+    const ds = getDigitSum(v.jummalValue);
+    const wDS = getDigitSum(v.wordCount);
+    const lDS = getDigitSum(v.letterCount);
+    const densityVal = v.wordCount + v.letterCount;
+    const dDS = getDigitSum(densityVal);
+
+    const m14: string[] = [];
+    if (comp.isNooraniLetters14WordMatch) m14.push('كلمات = 14');
+    if (comp.isNooraniLetters14LetterMatch) m14.push('حروف = 14');
+    if (comp.isNooraniLetters14DensityMatch) m14.push('كثافة = 14');
+    if (comp.isNooraniLetters14EquationMatch) m14.push('معادلة = 14');
+    if (ds === 14) m14.push('اختزال الجُمّل = 14');
+    if (wDS === 14) m14.push(`اختزال الكلمات = 14 (${v.wordCount})`);
+    if (lDS === 14) m14.push(`اختزال الحروف = 14 (${v.letterCount})`);
+    if (dDS === 14) m14.push(`اختزال المجموع = 14 (${densityVal})`);
+
+    const m29: string[] = [];
+    if (comp.isNooraniSurahs29WordMatch) m29.push('كلمات = 29');
+    if (comp.isNooraniSurahs29LetterMatch) m29.push('حروف = 29');
+    if (comp.isNooraniSurahs29DensityMatch) m29.push('كثافة = 29');
+    if (comp.isNooraniSurahs29EquationMatch) m29.push('معادلة = 29');
+    if (ds === 29) m29.push('اختزال الجُمّل = 29');
+    if (wDS === 29) m29.push(`اختزال الكلمات = 29 (${v.wordCount})`);
+    if (lDS === 29) m29.push(`اختزال الحروف = 29 (${v.letterCount})`);
+    if (dDS === 29) m29.push(`اختزال المجموع = 29 (${densityVal})`);
+
+    if (m14.length === 0 && m29.length === 0) continue;
+
+    const group: '14' | '29' | 'both' = m14.length > 0 && m29.length > 0
+      ? 'both'
+      : m14.length > 0
+        ? '14'
+        : '29';
+
+    duas.push({
+      surahId: surah.id,
+      surahName: surah.name.split('(')[0].trim(),
+      letters: surah.letters,
+      verseNumber: meta.verseNumber,
+      title: meta.title,
+      text: v.text,
+      wordCount: v.wordCount,
+      letterCount: v.letterCount,
+      jummalValue: v.jummalValue,
+      jummalDigitSum: ds,
+      jummalRoot: reduceDigitalRoot(v.jummalValue),
+      densityVal,
+      equationProduct: Number(comp.newColumnProduct) || 0,
+      group,
+      reasons14: m14.join(' + '),
+      reasons29: m29.join(' + ')
+    });
+  }
+
+  const sumJummal = duas.reduce((a, d) => a + d.jummalValue, 0);
+  cachedDuasData = {
+    duas,
+    count14: duas.filter(d => d.group === '14' || d.group === 'both').length,
+    count29: duas.filter(d => d.group === '29' || d.group === 'both').length,
+    countBoth: duas.filter(d => d.group === 'both').length,
+    totals: {
+      count: duas.length,
+      sumWords: duas.reduce((a, d) => a + d.wordCount, 0),
+      sumLetters: duas.reduce((a, d) => a + d.letterCount, 0),
+      sumJummal,
+      totalJummalDigitSum: getDigitSum(sumJummal),
+      totalJummalRoot: reduceDigitalRoot(sumJummal)
+    }
+  };
+  return cachedDuasData;
+}
+
+export async function generateNooraniDuasExcelBlob(): Promise<{ blob: Blob; fileName: string }> {
+  const { duas, totals } = getNooraniDuasFrom14And29();
+
+  const wb = new ExcelJS.Workbook();
+  wb.creator = 'منظومة البنيان الرقمي للقرآن الكريم';
+  wb.created = new Date();
+  wb.views = [{ x: 0, y: 0, width: 28000, height: 16000, firstSheet: 0, activeTab: 0, visibility: 'visible' }];
+
+  const ws = wb.addWorksheet('الأدعية النورانية 14 و 29', {
+    views: [{ state: 'frozen', ySplit: 1, activeCell: 'A2', rightToLeft: true, showGridLines: true }]
+  });
+
+  const headers = [
+    'م',
+    'التصنيف',
+    'مسمى الدعاء النوراني',
+    'السورة (الفاتح)',
+    'رقم الآية',
+    'نص الآية الكريمة (الرسم العثماني)',
+    'الكلمات',
+    'الحروف',
+    'حساب الجُمّل',
+    'اختزال الجُمّل',
+    'الجذر',
+    'الكثافة',
+    'سبب الدخول في (14 / 29)'
+  ];
+  const widths = [6, 12, 34, 18, 10, 88, 10, 10, 14, 13, 10, 11, 30];
+  ws.columns = headers.map((h, i) => ({ header: h, key: `d${i}`, width: widths[i] }));
+
+  const headerRow = ws.getRow(1);
+  headerRow.height = 36;
+  headerRow.eachCell({ includeEmpty: true }, (cell, colNumber) => {
+    cell.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FFFEF3C7' } };
+    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF064E3B' } };
+    cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+    cell.border = {
+      top: { style: 'medium', color: { argb: 'FF022C22' } },
+      bottom: { style: 'medium', color: { argb: 'FFF59E0B' } },
+      right: colNumber === 1 ? { style: 'medium', color: { argb: 'FF022C22' } } : { style: 'thin', color: { argb: 'FF042F2E' } },
+      left: colNumber === headers.length ? { style: 'medium', color: { argb: 'FF022C22' } } : { style: 'thin', color: { argb: 'FF042F2E' } }
+    };
+  });
+
+  duas.forEach((d, idx) => {
+    const groupLabel = d.group === 'both' ? '14 ∩ 29' : d.group === '14' ? 'الرقم 14' : 'الرقم 29';
+    const reasons = [d.reasons14, d.reasons29].filter(Boolean).join(' • ');
+    const row = ws.addRow([
+      idx + 1,
+      groupLabel,
+      d.title,
+      `${d.surahName} (${d.letters})`,
+      d.verseNumber,
+      d.text,
+      d.wordCount,
+      d.letterCount,
+      d.jummalValue,
+      d.jummalDigitSum,
+      d.jummalRoot,
+      d.densityVal,
+      reasons
+    ]);
+
+    const bg = d.group === '29' ? 'FFFFFBEB' : (idx % 2 === 0 ? 'FFECFDF5' : 'FFFFFFFF');
+    row.eachCell({ includeEmpty: true }, (cell, colNumber) => {
+      const isAyah = colNumber === 6;
+      const isTitle = colNumber === 3;
+      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: bg } };
+      cell.font = {
+        name: 'Calibri',
+        size: isAyah ? 11.5 : 10.5,
+        bold: colNumber === 2 || colNumber === 5 || colNumber === 9 || colNumber === 11,
+        color: { argb: colNumber === 2 ? (d.group === '29' ? 'FF78350F' : 'FF064E3B') : TEXT_DARK }
+      };
+      cell.alignment = {
+        vertical: 'middle',
+        horizontal: isAyah || isTitle ? 'right' : 'center',
+        wrapText: isAyah || isTitle || colNumber === 13,
+        indent: isAyah || isTitle ? 1 : 0
+      };
+      if ([7, 8, 9, 10, 12].includes(colNumber)) cell.numFmt = '#,##0';
+      cell.border = {
+        top: { style: 'thin', color: { argb: BORDER_INNER } },
+        bottom: { style: 'thin', color: { argb: BORDER_INNER } },
+        right: colNumber === 1 ? { style: 'medium', color: { argb: BORDER_OUTER } } : { style: 'thin', color: { argb: BORDER_INNER } },
+        left: colNumber === headers.length ? { style: 'medium', color: { argb: BORDER_OUTER } } : { style: 'thin', color: { argb: BORDER_INNER } }
+      };
+    });
+    row.height = computeRowHeight(d.text, widths[5]);
+  });
+
+  const lastRow = duas.length + 1;
+  const totalRow = ws.addRow([
+    duas.length,
+    'المجموع',
+    `إجمالي الأدعية النورانية (${duas.length} دعاءً)`,
+    '14 و 29',
+    '—',
+    `إجمالي الجُمّل = ${totals.sumJummal.toLocaleString('en-US')} ← اختزاله = ${totals.totalJummalDigitSum} ← الجذر = ${totals.totalJummalRoot}`,
+    { formula: `SUM(G2:G${lastRow})` },
+    { formula: `SUM(H2:H${lastRow})` },
+    { formula: `SUM(I2:I${lastRow})` },
+    { formula: `SUM(J2:J${lastRow})` },
+    totals.totalJummalRoot,
+    { formula: `SUM(L2:L${lastRow})` },
+    `جذر المجموع = ${totals.totalJummalRoot}`
+  ]);
+  styleTotalRow(totalRow, headers.length, new Set([1, 7, 8, 9, 10, 11, 12]));
+
+  const buffer = await wb.xlsx.writeBuffer();
+  return {
+    blob: new Blob([new Uint8Array(buffer as ArrayBuffer)], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    }),
+    fileName: 'الأدعية_النورانية_14_و_29.xlsx'
   };
 }

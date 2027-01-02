@@ -433,7 +433,12 @@ export function calculateNooraniHijaiStats(letters: string): NooraniHijaiStats {
 /**
  * Batch parses and structures all verses across the 29 Noorani Surahs
  */
+let cachedNoorani29Verses: Verse[] | null = null;
+
 export function getNoorani29Verses(): Verse[] {
+  if (cachedNoorani29Verses) {
+    return cachedNoorani29Verses;
+  }
   const nooraniMap = new Map(NOORANI_SURAHS.map(s => [s.id, s]));
   const results: Verse[] = [];
   let seq = 1;
@@ -475,6 +480,7 @@ export function getNoorani29Verses(): Verse[] {
     seq++;
   });
 
+  cachedNoorani29Verses = results;
   return results;
 }
 

@@ -18,10 +18,13 @@ import { safeStorage } from './utils/safeStorage';
 import {
   generateNooraniConstantExcelBlob,
   generateShared14And29ExcelBlob,
+  generateNooraniDuasExcelBlob,
   triggerExcelDownload,
   NooraniConstantTarget
 } from './utils/nooraniConstantsExcel';
 import { GoldenTreasureModal } from './components/GoldenTreasureModal';
+import { NooraniDuasModal } from './components/NooraniDuasModal';
+import goldenChestImg from './assets/images/golden_noorani_chest_1798870667262.jpg';
 import { 
   Compass, LayoutGrid, BookOpen, 
   Sparkles, FileText, Brain, GraduationCap, BarChart2, CheckCircle2,
@@ -127,9 +130,10 @@ export default function App() {
   const [showOfflineModal, setShowOfflineModal] = useState(false);
   // Collapsible state for 'About Program' card on main screen (folded by default)
   const [isAboutExpanded, setIsAboutExpanded] = useState(false);
-  const [exportingConstant, setExportingConstant] = useState<NooraniConstantTarget | 'shared' | null>(null);
+  const [exportingConstant, setExportingConstant] = useState<NooraniConstantTarget | 'shared' | 'duas' | null>(null);
   const [exportNotice, setExportNotice] = useState<string | null>(null);
   const [showTreasureModal, setShowTreasureModal] = useState(false);
+  const [showDuasModal, setShowDuasModal] = useState(false);
 
   const handleExportConstantExcel = async (target: NooraniConstantTarget) => {
     try {
@@ -152,10 +156,25 @@ export default function App() {
       setExportNotice(null);
       const { blob, fileName } = await generateShared14And29ExcelBlob();
       triggerExcelDownload(blob, fileName);
-      setExportNotice(`تم تجهيز وتحميل ملف الكنز: ${fileName} بنجاح ✨`);
+      setExportNotice(`تم تجهيز وتحميل ملف الصندوق النوراني الذهبي: ${fileName} بنجاح ✨`);
     } catch (err) {
       console.error('Failed to export shared treasure Excel:', err);
-      setExportNotice('تعذّر إنشاء ملف الكنز المشترك، يرجى المحاولة مرة أخرى.');
+      setExportNotice('تعذّر إنشاء ملف الصندوق النوراني الذهبي، يرجى المحاولة مرة أخرى.');
+    } finally {
+      setExportingConstant(null);
+    }
+  };
+
+  const handleExportDuasExcel = async () => {
+    try {
+      setExportingConstant('duas');
+      setExportNotice(null);
+      const { blob, fileName } = await generateNooraniDuasExcelBlob();
+      triggerExcelDownload(blob, fileName);
+      setExportNotice(`تم تجهيز وتحميل ملف الأدعية النورانية: ${fileName} بنجاح ✨`);
+    } catch (err) {
+      console.error('Failed to export Noorani Duas Excel:', err);
+      setExportNotice('تعذّر إنشاء ملف الأدعية النورانية، يرجى المحاولة مرة أخرى.');
     } finally {
       setExportingConstant(null);
     }
@@ -912,55 +931,111 @@ export default function App() {
                   </button>
                 </div>
 
-                {/* Radiant Bursting Golden Noorani Treasure Box (11 Shared Verses: 14 ∩ 29) */}
-                <div className="relative overflow-hidden rounded-2xl border-4 border-[#f59e0b] bg-[#451a03] p-4 sm:p-5 shadow-[0_0_32px_rgba(251,191,36,0.55),0_0_64px_rgba(245,158,11,0.28)]">
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 opacity-70 animate-pulse"
-                    style={{
-                      background:
-                        'radial-gradient(circle at 50% 50%, rgba(254,240,138,0.65) 0%, rgba(245,158,11,0.35) 35%, rgba(120,53,15,0.1) 68%, rgba(69,26,3,0) 85%)'
-                    }}
-                  />
+                {/* Real 3D Golden Noorani Box (11 Shared Verses + Matching 14/29 Files) */}
+                <div className="relative overflow-hidden rounded-2xl border-4 border-[#f59e0b] bg-[#2a1205] p-4 sm:p-5 shadow-[0_0_32px_rgba(251,191,36,0.55),0_0_64px_rgba(245,158,11,0.28)]">
                   <Sparkles className="pointer-events-none absolute top-2 right-4 w-5 h-5 text-[#fef08a] animate-ping opacity-80" />
                   <Sparkles className="pointer-events-none absolute bottom-2 left-6 w-5 h-5 text-[#fde047] animate-pulse" />
-                  <Sparkles className="pointer-events-none absolute top-3 left-1/3 w-4 h-4 text-white animate-ping opacity-60" />
 
-                  <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                    <div className="space-y-1 text-right">
+                  <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-4">
+                    {/* Actual 3D Golden Chest with Engraved Authentic Uthmani Verse on its Front Plaque */}
+                    <div
+                      onClick={() => setShowTreasureModal(true)}
+                      className="@container relative w-full max-w-[360px] sm:max-w-[430px] aspect-[16/9] rounded-xl overflow-hidden border-2 border-[#fbbf24] shadow-[0_0_24px_rgba(251,191,36,0.45)] cursor-pointer shrink-0 group"
+                      title="اضغط لفتح الصندوق النوراني الذهبي"
+                    >
+                      <img
+                        src={goldenChestImg}
+                        alt="الصندوق النوراني الذهبي"
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+                      <div
+                        dir="rtl"
+                        className="pointer-events-none absolute top-[62%] left-[34.5%] w-[31%] h-[16.5%] flex flex-col items-center justify-center text-center px-1 select-none"
+                      >
+                        <span className="font-['Amiri','Traditional_Arabic','Scheherazade_New',serif] font-bold text-[#240e02] text-[2.65cqw] leading-[1.28] whitespace-nowrap [text-shadow:0_0.6px_0_rgba(255,248,200,0.92),0_-0.4px_0_rgba(92,38,8,0.45)]">
+                          ﴿إِنَّا نَحْنُ نَزَّلْنَا ٱلذِّكْرَ
+                        </span>
+                        <span className="font-['Amiri','Traditional_Arabic','Scheherazade_New',serif] font-bold text-[#240e02] text-[2.65cqw] leading-[1.28] whitespace-nowrap [text-shadow:0_0.6px_0_rgba(255,248,200,0.92),0_-0.4px_0_rgba(92,38,8,0.45)]">
+                          وَإِنَّا لَهُۥ لَحَٰفِظُونَ﴾
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex-1 space-y-1.5 text-center lg:text-right">
                       <div className="inline-flex items-center gap-1.5 bg-[#fde047] text-[#451a03] border border-white px-2.5 py-0.5 rounded-full text-[11px] font-black shadow-xs">
                         <Crown className="w-3.5 h-3.5 text-[#92400e]" />
-                        <span>كنز نوراني ذهبي • تقاطع الرقمَين (14 ∩ 29)</span>
+                        <span>الصندوق النوراني الذهبي • تقاطع الرقمَين (14 ∩ 29)</span>
                       </div>
                       <h4 className="text-base sm:text-lg font-black text-[#fffbeb]">
-                        صندوق الآيات الـ 11 المشتركة بين (14) و (29)
+                        الصندوق النوراني الذهبي (11 آية مشتركة + ملفّي 14 و 29)
                       </h4>
                       <p className="text-xs font-bold text-[#fde68a] leading-relaxed">
                         إجمالي الكلمات: <span className="font-mono text-white">78</span>
                         {' • '}الحروف: <span className="font-mono text-white">348</span>
                         {' • '}الجُمّل: <span className="font-mono text-white">24,100</span>
                         {' ← '}الجذر: <span className="font-mono text-[#fef08a]">7</span>
-                        {' • '}تشمل الحفظ (الحجر: 9) وإبراهيم (13)
+                        {' • '}يفتح داخله جميع الملفات بنفس تعريفاتها دون بطء
+                      </p>
+                      <div className="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setShowTreasureModal(true)}
+                          className="bg-[#fef08a] hover:bg-[#fde047] text-[#451a03] border-2 border-white font-black text-xs sm:text-sm px-4 py-2.5 rounded-xl flex items-center gap-2 cursor-pointer transition-all shadow-md"
+                        >
+                          <Sparkles className="w-4 h-4 text-[#b45309]" />
+                          <span>فتح الصندوق النوراني الذهبي</span>
+                        </button>
+                        <button
+                          type="button"
+                          disabled={exportingConstant !== null}
+                          onClick={handleExportSharedTreasureExcel}
+                          className="bg-[#92400e] hover:bg-[#78350f] text-[#fef3c7] border-2 border-[#fde047] font-black text-xs sm:text-sm px-4 py-2.5 rounded-xl flex items-center gap-2 cursor-pointer transition-all disabled:opacity-60 disabled:cursor-wait shadow-md"
+                        >
+                          <Download className="w-4 h-4" />
+                          <span>{exportingConstant === 'shared' ? 'جاري التجهيز...' : 'تحميل إكسيل الصندوق (.xlsx)'}</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Standalone Independent Section: Noorani Du'as (from 14 & 29) */}
+                <div className="rounded-2xl border-2 border-[#059669] bg-[#064e3b] p-4 sm:p-5 shadow-md">
+                  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div className="space-y-1 text-center lg:text-right">
+                      <div className="inline-flex items-center gap-1.5 bg-[#fef3c7] text-[#451a03] border border-[#f59e0b] px-2.5 py-0.5 rounded-full text-[11px] font-black">
+                        <BookOpen className="w-3.5 h-3.5 text-[#064e3b]" />
+                        <span>قسم مستقل • الأدعية القرآنية النورانية</span>
+                      </div>
+                      <h4 className="text-base sm:text-lg font-black text-white">
+                        الأدعية النورانية المستقلة (20 دعاءً من 14 و 29)
+                      </h4>
+                      <p className="text-xs font-bold text-[#d1fae5] leading-relaxed">
+                        <span className="text-white">17</span> دعاءً من الرقم (14)
+                        {' • '}<span className="text-white">3</span> أدعية من الرقم (29)
+                        {' • '}الجُمّل: <span className="font-mono text-[#fde68a]">120,456</span>
+                        {' ← '}الجذر: <span className="font-mono text-[#fde68a]">9</span>
                       </p>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    <div className="flex flex-wrap items-center justify-center lg:justify-end gap-2 shrink-0">
                       <button
                         type="button"
-                        onClick={() => setShowTreasureModal(true)}
-                        className="bg-[#fef08a] hover:bg-[#fde047] text-[#451a03] border-2 border-white font-black text-xs sm:text-sm px-4 py-2.5 rounded-xl flex items-center gap-2 cursor-pointer transition-all shadow-md"
+                        onClick={() => setShowDuasModal(true)}
+                        className="bg-[#fef3c7] hover:bg-[#fde68a] text-[#451a03] border-2 border-white font-black text-xs sm:text-sm px-4 py-2.5 rounded-xl flex items-center gap-2 cursor-pointer transition-all shadow-md"
                       >
-                        <Sparkles className="w-4 h-4 text-[#b45309]" />
-                        <span>فتح صندوق الكنز (عرض الـ 11 آية)</span>
+                        <BookOpen className="w-4 h-4 text-[#064e3b]" />
+                        <span>فتح الأدعية النورانية (20 دعاءً)</span>
                       </button>
                       <button
                         type="button"
                         disabled={exportingConstant !== null}
-                        onClick={handleExportSharedTreasureExcel}
-                        className="bg-[#92400e] hover:bg-[#78350f] text-[#fef3c7] border-2 border-[#fde047] font-black text-xs sm:text-sm px-4 py-2.5 rounded-xl flex items-center gap-2 cursor-pointer transition-all disabled:opacity-60 disabled:cursor-wait shadow-md"
+                        onClick={handleExportDuasExcel}
+                        className="bg-[#022c22] hover:bg-[#065f46] text-[#ecfdf5] border-2 border-[#6ee7b7] font-black text-xs sm:text-sm px-4 py-2.5 rounded-xl flex items-center gap-2 cursor-pointer transition-all disabled:opacity-60 disabled:cursor-wait shadow-md"
                       >
                         <Download className="w-4 h-4" />
-                        <span>{exportingConstant === 'shared' ? 'جاري التجهيز...' : 'تحميل إكسيل الكنز (.xlsx)'}</span>
+                        <span>{exportingConstant === 'duas' ? 'جاري التجهيز...' : 'تحميل إكسيل الأدعية (.xlsx)'}</span>
                       </button>
                     </div>
                   </div>
@@ -1430,6 +1505,11 @@ export default function App() {
       <GoldenTreasureModal
         isOpen={showTreasureModal}
         onClose={() => setShowTreasureModal(false)}
+      />
+
+      <NooraniDuasModal
+        isOpen={showDuasModal}
+        onClose={() => setShowDuasModal(false)}
       />
     </div>
   );
