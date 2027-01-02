@@ -1009,13 +1009,13 @@ export default function App() {
                         <span>قسم مستقل • الأدعية القرآنية النورانية</span>
                       </div>
                       <h4 className="text-base sm:text-lg font-black text-white">
-                        الأدعية النورانية المستقلة (20 دعاءً من 14 و 29)
+                        الأدعية النورانية المستقلة (19 دعاءً من 14 و 29)
                       </h4>
                       <p className="text-xs font-bold text-[#d1fae5] leading-relaxed">
                         <span className="text-white">17</span> دعاءً من الرقم (14)
-                        {' • '}<span className="text-white">3</span> أدعية من الرقم (29)
-                        {' • '}الجُمّل: <span className="font-mono text-[#fde68a]">120,456</span>
-                        {' ← '}الجذر: <span className="font-mono text-[#fde68a]">9</span>
+                        {' • '}<span className="text-white">دعاءان (2)</span> من الرقم (29)
+                        {' • '}الجُمّل: <span className="font-mono text-[#fde68a]">110,869</span>
+                        {' ← '}الجذر: <span className="font-mono text-[#fde68a]">7</span>
                       </p>
                     </div>
 
@@ -1026,7 +1026,7 @@ export default function App() {
                         className="bg-[#fef3c7] hover:bg-[#fde68a] text-[#451a03] border-2 border-white font-black text-xs sm:text-sm px-4 py-2.5 rounded-xl flex items-center gap-2 cursor-pointer transition-all shadow-md"
                       >
                         <BookOpen className="w-4 h-4 text-[#064e3b]" />
-                        <span>فتح الأدعية النورانية (20 دعاءً)</span>
+                        <span>فتح الأدعية النورانية (19 دعاءً)</span>
                       </button>
                       <button
                         type="button"

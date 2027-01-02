@@ -890,7 +890,6 @@ const NOORANI_DUA_META: Array<{ surahId: number; verseNumber: number; title: str
   { surahId: 2, verseNumber: 127, title: 'دعاء إبراهيم وإسماعيل عليهما السلام بالقبول' },
   { surahId: 2, verseNumber: 201, title: 'دعاء خيري الدنيا والآخرة والوقاية من النار' },
   { surahId: 2, verseNumber: 250, title: 'دعاء الصبر والثبات والنصر' },
-  { surahId: 2, verseNumber: 260, title: 'سؤال ودعاء إبراهيم لاطمئنان القلب' },
   { surahId: 3, verseNumber: 26, title: 'دعاء اللهم مالك الملك' },
   { surahId: 3, verseNumber: 173, title: 'ذكر التوكل والكفاية (حسبنا الله ونعم الوكيل)' },
   { surahId: 3, verseNumber: 194, title: 'دعاء أولي الألباب بالوفاء وعدم الخزي' },
